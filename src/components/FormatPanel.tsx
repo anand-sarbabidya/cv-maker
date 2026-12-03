@@ -297,8 +297,8 @@ export function FormatPanel({
             defaultValue="#1a1f2e"
             disabled={!previewEditable}
             className="h-6 w-full cursor-pointer rounded border-0 bg-transparent p-0 disabled:opacity-50"
-            onMouseDown={() => savePreviewSelection()}
             onPointerDown={() => savePreviewSelection()}
+            onFocus={() => savePreviewSelection()}
             onChange={(e) => {
               const color = e.target.value;
               requireSelection(() => applyColorToSelection(color), color);

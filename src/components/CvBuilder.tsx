@@ -12,8 +12,11 @@ import { TemplatePicker } from "@/components/TemplatePicker";
 import { setCvPath } from "@/lib/cv-paths";
 import {
   CvData,
+  DEFAULT_PAGE_BORDER,
   DEFAULT_PAGE_COLOR,
+  PAGE_BORDERS,
   PAGE_COLORS,
+  PageBorderId,
   PageColorId,
   defaultCvData,
   hasContent,
@@ -28,6 +31,7 @@ import {
 
 const STORAGE_KEY = "tech-cv-builder:v1";
 const COLOR_KEY = "tech-cv-builder:page-color";
+const BORDER_KEY = "tech-cv-builder:page-border";
 const TEMPLATE_KEY = "tech-cv-builder:template";
 const TYPE_KEY = "tech-cv-builder:typography";
 const STEP_KEY = "tech-cv-builder:step";
@@ -47,6 +51,7 @@ function CvBuilderInner() {
   const [step, setStep] = useState<Step>("content");
   const [data, setData] = useState<CvData>(defaultCvData);
   const [pageColorId, setPageColorId] = useState<PageColorId>(DEFAULT_PAGE_COLOR);
+  const [pageBorderId, setPageBorderId] = useState<PageBorderId>(DEFAULT_PAGE_BORDER);
   const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
   const [typography, setTypography] = useState<CvTypography>(DEFAULT_TYPOGRAPHY);
   const [previewEditable, setPreviewEditable] = useState(true);
@@ -68,6 +73,10 @@ function CvBuilderInner() {
       const savedColor = localStorage.getItem(COLOR_KEY);
       if (savedColor && PAGE_COLORS.some((c) => c.id === savedColor)) {
         setPageColorId(savedColor as PageColorId);
+      }
+      const savedBorder = localStorage.getItem(BORDER_KEY);
+      if (savedBorder && PAGE_BORDERS.some((b) => b.id === savedBorder)) {
+        setPageBorderId(savedBorder as PageBorderId);
       }
       const queryTemplate = searchParams.get("template");
       if (queryTemplate && CV_TEMPLATES.some((t) => t.id === queryTemplate)) {
@@ -106,6 +115,11 @@ function CvBuilderInner() {
     if (!hydrated) return;
     localStorage.setItem(COLOR_KEY, pageColorId);
   }, [pageColorId, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(BORDER_KEY, pageBorderId);
+  }, [pageBorderId, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -214,6 +228,7 @@ function CvBuilderInner() {
     <CvPreview
       data={data}
       pageColor={pageColor}
+      pageBorderId={pageBorderId}
       templateId={templateId}
       typography={typography}
       editable={step === "design" ? previewEditable : false}
@@ -238,7 +253,7 @@ function CvBuilderInner() {
         <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">
           {step === "content"
             ? "Step 1 — Enter your information. The A4 preview updates as you go."
-            : "Step 2 — Choose a template, page color, and format selected text."}
+            : "Step 2 — Choose a template, page color, page border, and format selected text."}
         </p>
         <div className="mt-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
           <span
@@ -313,7 +328,7 @@ function CvBuilderInner() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="rounded-xl border border-[var(--line)] bg-white/90 px-3 py-2.5 shadow-sm">
+          <div className="space-y-2.5 rounded-xl border border-[var(--line)] bg-white/90 px-3 py-2.5 shadow-sm">
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
                 Page color
@@ -341,6 +356,49 @@ function CvBuilderInner() {
                       }`}
                       style={{ backgroundColor: color.hex }}
                     />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+                Page border
+              </span>
+              <div
+                className="flex flex-wrap items-center gap-2"
+                role="radiogroup"
+                aria-label="CV page border"
+              >
+                {PAGE_BORDERS.map((border) => {
+                  const selected = pageBorderId === border.id;
+                  return (
+                    <button
+                      key={border.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={border.label}
+                      title={border.label}
+                      onClick={() => setPageBorderId(border.id)}
+                      className={`flex h-9 min-w-11 items-center justify-center rounded-md bg-white px-2 text-[10px] font-semibold transition ${
+                        selected
+                          ? "ring-2 ring-[var(--accent)]/40"
+                          : "hover:bg-[var(--panel)]"
+                      }`}
+                      style={{
+                        backgroundColor: pageColor,
+                        color: "#334155",
+                        ...(border.id === "none"
+                          ? { border: "1px solid #cbd5e1" }
+                          : border.style),
+                        ["--cv-page-border" as string]:
+                          CV_TEMPLATES.find((t) => t.id === templateId)?.accent ??
+                          "#0f4c81",
+                      }}
+                    >
+                      {border.label}
+                    </button>
                   );
                 })}
               </div>

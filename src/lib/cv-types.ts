@@ -173,3 +173,73 @@ export const DEFAULT_PAGE_COLOR: PageColorId = "white";
 export function pageColorHex(id: string): string {
   return PAGE_COLORS.find((c) => c.id === id)?.hex ?? PAGE_COLORS[0].hex;
 }
+
+/** Page frame styles for the full A4 sheet (picker on Design; applied to PDF). */
+export const PAGE_BORDERS = [
+  {
+    id: "none",
+    label: "None",
+    style: {} as Record<string, string>,
+  },
+  {
+    id: "thin",
+    label: "Thin",
+    style: {
+      boxShadow: "inset 0 0 0 1px #94a3b8",
+    },
+  },
+  {
+    id: "solid",
+    label: "Solid",
+    style: {
+      boxShadow: "inset 0 0 0 2px #334155",
+    },
+  },
+  {
+    id: "bold",
+    label: "Bold",
+    style: {
+      boxShadow: "inset 0 0 0 3.5px #1e293b",
+    },
+  },
+  {
+    id: "double",
+    label: "Double",
+    style: {
+      boxShadow: "inset 0 0 0 1px #1e293b, inset 0 0 0 4px #ffffff, inset 0 0 0 5px #1e293b",
+    },
+  },
+  {
+    id: "dashed",
+    label: "Dashed",
+    style: {
+      outline: "1.5px dashed #64748b",
+      outlineOffset: "-6px",
+    },
+  },
+  {
+    id: "frame",
+    label: "Frame",
+    style: {
+      boxShadow: "inset 0 0 0 1px #0f172a, inset 0 0 0 7px transparent, inset 0 0 0 8px #0f172a",
+    },
+  },
+  {
+    id: "accent",
+    label: "Accent",
+    style: {
+      boxShadow: "inset 0 0 0 2.5px var(--cv-page-border, #0f4c81)",
+    },
+  },
+] as const;
+
+export type PageBorderId = (typeof PAGE_BORDERS)[number]["id"];
+
+export const DEFAULT_PAGE_BORDER: PageBorderId = "none";
+
+export function pageBorderStyle(id: string): Record<string, string> {
+  return (
+    PAGE_BORDERS.find((b) => b.id === id)?.style ??
+    PAGE_BORDERS[0].style
+  );
+}

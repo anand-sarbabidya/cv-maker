@@ -15,7 +15,11 @@ import {
   SoftTitle,
   SummaryBlock,
 } from "@/components/cv-blocks";
-import { CvData, hasContent } from "@/lib/cv-types";
+import {
+  CvData,
+  hasContent,
+  pageBorderStyle,
+} from "@/lib/cv-types";
 import { CvTemplate, getTemplate } from "@/lib/templates";
 import { CvView, buildCvView } from "@/lib/cv-view";
 import {
@@ -27,6 +31,7 @@ import {
 type Props = {
   data: CvData;
   pageColor?: string;
+  pageBorderId?: string;
   templateId?: string;
   typography?: CvTypography;
   editable?: boolean;
@@ -36,6 +41,7 @@ type Props = {
 export function CvPreview({
   data,
   pageColor = "#ffffff",
+  pageBorderId = "none",
   templateId = "classic-navy",
   typography = DEFAULT_TYPOGRAPHY,
   editable = false,
@@ -44,6 +50,7 @@ export function CvPreview({
   const template = getTemplate(templateId);
   const view = buildCvView(data);
   const font = getCvFont(typography.fontId);
+  const border = pageBorderStyle(pageBorderId);
 
   return (
     <PreviewEditProvider
@@ -60,6 +67,8 @@ export function CvPreview({
           fontStyle: "normal",
           backgroundColor: pageColor,
           color: template.ink,
+          ["--cv-page-border" as string]: template.accent,
+          ...border,
         }}
         data-template={template.id}
       >
