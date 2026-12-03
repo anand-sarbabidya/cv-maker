@@ -64,7 +64,8 @@ export function ContactFields({
   template,
   className = "",
   style,
-  separator = " · ",
+  separator = "|",
+  align = "start",
 }: {
   data: {
     location: string;
@@ -78,6 +79,7 @@ export function ContactFields({
   className?: string;
   style?: CSSProperties;
   separator?: string;
+  align?: "start" | "center" | "end";
 }) {
   const bits: { path: string; value: string }[] = [
     { path: "location", value: data.location },
@@ -90,20 +92,41 @@ export function ContactFields({
 
   if (bits.length === 0) return null;
 
+  const justify =
+    align === "center"
+      ? "justify-center"
+      : align === "end"
+        ? "justify-end"
+        : "justify-start";
+
   return (
-    <p className={className} style={style}>
+    <div
+      className={`flex flex-wrap items-center gap-x-0 gap-y-1.5 ${justify} ${className}`}
+      style={style}
+    >
       {bits.map((bit, i) => (
-        <span key={bit.path}>
-          {i > 0 ? separator : null}
+        <span
+          key={bit.path}
+          className="inline-flex max-w-full items-center whitespace-nowrap"
+        >
+          {i > 0 ? (
+            <span
+              aria-hidden
+              className="mx-2 inline-block shrink-0 opacity-45"
+            >
+              {separator.trim() || "|"}
+            </span>
+          ) : null}
           <EditableText
             path={bit.path}
             value={bit.value}
             placeholder={bit.path}
+            className="min-w-0"
             style={{ color: "inherit" }}
           />
         </span>
       ))}
-    </p>
+    </div>
   );
 }
 
@@ -455,6 +478,7 @@ export function ProfileHeader({
           data={data}
           template={template}
           className="text-[9.5pt] opacity-90"
+          separator="|"
         />
       </>
     );
@@ -528,7 +552,8 @@ export function ProfileHeader({
         template={template}
         className={variant === "compact" ? "mt-1 text-[8.5pt]" : "text-[9.5pt]"}
         style={{ color: template.muted }}
-        separator={variant === "executive" ? "  |  " : variant === "compact" ? " | " : " · "}
+        separator="|"
+        align={variant === "centered" ? "center" : "start"}
       />
     </header>
   );

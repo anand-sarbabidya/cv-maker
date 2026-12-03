@@ -433,8 +433,10 @@ function TimelineLayout({
         <ContactFields
           data={data}
           template={template}
-          className="max-w-xs text-right text-[9pt]"
+          className="max-w-sm text-[9pt]"
           style={{ color: template.muted }}
+          align="end"
+          separator="|"
         />
       </header>
       <SummaryBlock template={template} summary={data.summary} />
