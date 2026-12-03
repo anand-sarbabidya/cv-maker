@@ -52,7 +52,7 @@ export function CvPreview({
     >
       <div
         id="cv-preview"
-        className="cv-sheet mx-auto w-full max-w-[210mm] leading-[1.45]"
+        className="cv-sheet mx-auto w-full max-w-none leading-[1.45]"
         style={{
           fontFamily: font.family,
           fontSize: `${typography.fontSizePt}pt`,

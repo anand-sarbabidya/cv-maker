@@ -295,19 +295,19 @@ function CvBuilderInner() {
       </div>
 
       {step === "content" ? (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,420px)] xl:grid-cols-[minmax(0,1fr)_minmax(360px,480px)]">
-          <div>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div className="min-w-0">
             <CvForm key={formEpoch} data={data} onChange={handleChange} />
           </div>
-          <div className="lg:sticky lg:top-24">
-            <div className="mb-2 flex items-center justify-between">
+          <div className="min-w-0 lg:sticky lg:top-24">
+            <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
                 A4 preview
               </h2>
-              <span className="text-xs text-[var(--muted)]">210 × 297 mm</span>
+              <span className="text-xs text-[var(--muted)]">Scaled to fit · 210 × 297 mm</span>
             </div>
             <div className="overflow-hidden rounded-xl border border-[var(--line)] shadow-sm">
-              <A4Stage>{preview}</A4Stage>
+              <A4Stage maxHeight="calc(100vh - 9rem)">{preview}</A4Stage>
             </div>
           </div>
         </div>
