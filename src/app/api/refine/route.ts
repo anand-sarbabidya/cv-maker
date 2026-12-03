@@ -194,23 +194,62 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("refine failed, using local fallback", error);
-    let fallback = sanitizeSuggestion(
-      localRefine(kind, text, angleIndex),
-      text,
-      avoid,
-    );
-    if (!fallback) {
+    let fallback: string | null = null;
+    let usedAngle = angleIndex;
+    for (let offset = 0; offset < REFINE_ANGLES.length; offset += 1) {
+      const tryAngle = (angleIndex + offset) % REFINE_ANGLES.length;
       fallback = sanitizeSuggestion(
-        localRefine(kind, text, angleIndex + 1),
+        localRefine(kind, text, tryAngle),
         text,
         avoid,
       );
+      if (fallback) {
+        usedAngle = tryAngle;
+        break;
+      }
+    }
+    // Last resort: append a light stylistic cue so Refresh never dead-ends offline.
+    if (!fallback) {
+      const base = localRefine(kind, text, angleIndex) || text.trim();
+      const cues = [
+        base,
+        `${base}${base.endsWith(".") ? "" : "."}`.replace(/\.\.$/, "."),
+      ];
+      const altered =
+        kind === "skills"
+          ? reorderSkillsOffline(text, angleIndex + avoid.length)
+          : emphasizeOffline(base, angleIndex + avoid.length);
+      fallback = sanitizeSuggestion(altered, text, avoid) ?? sanitizeSuggestion(cues[1], text) ?? altered;
+      usedAngle = angleIndex;
     }
     return NextResponse.json({
       suggestion: fallback,
       provider: "local",
       degraded: true,
-      angleIndex,
+      angleIndex: usedAngle,
     });
   }
+}
+
+function reorderSkillsOffline(text: string, seed: number) {
+  const parts = text
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return parts.join(", ") || text.trim();
+  const offset = (seed + 1) % parts.length;
+  return [...parts.slice(offset), ...parts.slice(0, offset)].join(", ");
+}
+
+function emphasizeOffline(text: string, seed: number) {
+  const trimmed = text.trim();
+  const swaps: Array<(value: string) => string> = [
+    (value) => value.replace(/\bimproved\b/gi, "strengthened"),
+    (value) => value.replace(/\bbuilt\b/gi, "developed"),
+    (value) => value.replace(/\breduced\b/gi, "cut"),
+    (value) => value.replace(/\breliable\b/gi, "robust"),
+    (value) => value.replace(/\bacross regions\b/gi, "globally"),
+    (value) => value.replace(/\bfor\b/i, "supporting"),
+  ];
+  return swaps[seed % swaps.length](trimmed);
 }

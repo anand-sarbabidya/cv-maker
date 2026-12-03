@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { RefineKind, shouldRefineField } from "@/lib/refine";
+import { REFINE_ANGLES, RefineKind, shouldRefineField } from "@/lib/refine";
 import { stripHtml } from "@/lib/selection-format";
 
 type FieldProps = {
@@ -163,7 +163,7 @@ export function Field({
 
   const refreshSuggestion = async () => {
     const text = sourceTextRef.current || plainValue;
-    const nextAngle = (angleIndex + 1) % 6;
+    const nextAngle = (angleIndex + 1) % REFINE_ANGLES.length;
     setAngleIndex(nextAngle);
     await requestRefine(text, { refresh: true, nextAngle });
   };
