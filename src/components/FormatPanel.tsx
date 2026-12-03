@@ -3,14 +3,16 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   applyFontFamilyToSelection,
-  applyFontSizeToSelection,
   applyStyleToSelection,
   applyWeightToSelection,
   hasPreviewSelection,
+  nudgeFontSizeOnSelection,
   nudgeLineHeightOnSelection,
   nudgeParagraphSpacingOnSelection,
+  readSelectionFontSize,
   readSelectionLineHeight,
   readSelectionParagraphSpacing,
+  savePreviewSelection,
 } from "@/lib/selection-format";
 import {
   CV_FONTS,
@@ -37,6 +39,8 @@ export function FormatPanel({
   const [hint, setHint] = useState<string | null>(null);
   const [lineHeight, setLineHeight] = useState(1.25);
   const [paragraphSpacing, setParagraphSpacing] = useState(0);
+  const [fontSizePt, setFontSizePt] = useState(10.5);
+  const [fontSelectKey, setFontSelectKey] = useState(0);
   const font = getCvFont(value.fontId);
 
   useEffect(() => {
@@ -44,10 +48,13 @@ export function FormatPanel({
       const selected = hasPreviewSelection();
       setHasSelection(selected);
       if (!selected) return;
+      savePreviewSelection();
       const lh = readSelectionLineHeight();
       const ps = readSelectionParagraphSpacing();
+      const size = readSelectionFontSize();
       if (lh != null) setLineHeight(lh);
       if (ps != null) setParagraphSpacing(ps);
+      if (size != null) setFontSizePt(size);
     };
     document.addEventListener("selectionchange", sync);
     return () => document.removeEventListener("selectionchange", sync);
@@ -60,6 +67,16 @@ export function FormatPanel({
       return;
     }
     setHint(`Applied ${label} to the selected text.`);
+  };
+
+  const nudgeFontSize = (direction: 1 | -1) => {
+    const next = nudgeFontSizeOnSelection(direction);
+    if (next === false) {
+      setHint("Highlight text in the preview first, then adjust size.");
+      return;
+    }
+    setFontSizePt(next);
+    setHint(`Selection size set to ${next} pt.`);
   };
 
   const nudgeLineHeight = (direction: 1 | -1) => {
@@ -142,42 +159,37 @@ export function FormatPanel({
 
       <FieldLabel>Selection font</FieldLabel>
       <select
+        key={fontSelectKey}
         className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs disabled:opacity-50"
         defaultValue=""
         disabled={!previewEditable}
-        onMouseDown={(e) => e.preventDefault()}
+        onPointerDown={() => savePreviewSelection()}
+        onFocus={() => savePreviewSelection()}
         onChange={(e) => {
           const id = e.target.value;
           if (!id) return;
-          requireSelection(() => applyFontFamilyToSelection(id), "font");
-          e.target.value = "";
+          const chosen = getCvFont(id);
+          requireSelection(
+            () => applyFontFamilyToSelection(id),
+            chosen.name,
+          );
+          setFontSelectKey((k) => k + 1);
         }}
       >
         <option value="">Apply font to selection…</option>
         {CV_FONTS.map((f) => (
-          <option key={f.id} value={f.id}>
+          <option key={f.id} value={f.id} style={{ fontFamily: f.family }}>
             {f.name}
           </option>
         ))}
       </select>
 
-      <FieldLabel>Selection size</FieldLabel>
-      <div className="mb-3 grid grid-cols-4 gap-1">
-        {FONT_SIZE_OPTIONS.map((size) => (
-          <button
-            key={size}
-            type="button"
-            disabled={!previewEditable}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() =>
-              requireSelection(() => applyFontSizeToSelection(size), `${size}pt`)
-            }
-            className="rounded-md border border-[var(--line)] bg-white px-1 py-1.5 text-[10px] font-semibold text-[var(--ink)] disabled:opacity-50"
-          >
-            {size}
-          </button>
-        ))}
-      </div>
+      <SpacingStepper
+        label="Selection size"
+        value={`${fontSizePt} pt`}
+        disabled={!previewEditable}
+        onNudge={nudgeFontSize}
+      />
 
       <FieldLabel>Selection weight</FieldLabel>
       <div className="mb-3 grid grid-cols-2 gap-1.5">
@@ -186,7 +198,10 @@ export function FormatPanel({
             key={w.id}
             type="button"
             disabled={!previewEditable}
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              savePreviewSelection();
+            }}
             onClick={() =>
               requireSelection(() => applyWeightToSelection(w.id), w.label)
             }
@@ -203,7 +218,10 @@ export function FormatPanel({
         <button
           type="button"
           disabled={!previewEditable}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            savePreviewSelection();
+          }}
           onClick={() =>
             requireSelection(() => applyStyleToSelection("normal"), "normal")
           }
@@ -214,7 +232,10 @@ export function FormatPanel({
         <button
           type="button"
           disabled={!previewEditable}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            savePreviewSelection();
+          }}
           onClick={() =>
             requireSelection(() => applyStyleToSelection("italic"), "italic")
           }
@@ -270,7 +291,10 @@ function SpacingStepper({
             type="button"
             aria-label={`Increase ${label}`}
             disabled={disabled}
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              savePreviewSelection();
+            }}
             onClick={() => onNudge(1)}
             className="flex flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-white text-[10px] font-bold leading-none text-[var(--ink)] disabled:opacity-50"
           >
@@ -280,7 +304,10 @@ function SpacingStepper({
             type="button"
             aria-label={`Decrease ${label}`}
             disabled={disabled}
-            onMouseDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              savePreviewSelection();
+            }}
             onClick={() => onNudge(-1)}
             className="flex flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-white text-[10px] font-bold leading-none text-[var(--ink)] disabled:opacity-50"
           >

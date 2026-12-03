@@ -8,7 +8,24 @@ export const PARAGRAPH_SPACING_STEPS = [
   0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20,
 ] as const;
 
-function selectionInsidePreview(): Range | null {
+export const FONT_SIZE_STEPS = [
+  8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 16, 18, 20, 22, 24,
+] as const;
+
+/** Kept while focus moves to Format controls (e.g. font <select>). */
+let savedPreviewRange: Range | null = null;
+
+export function savePreviewSelection() {
+  const live = readLivePreviewRange();
+  if (!live) return;
+  savedPreviewRange = live.cloneRange();
+}
+
+export function clearSavedPreviewSelection() {
+  savedPreviewRange = null;
+}
+
+function readLivePreviewRange(): Range | null {
   const preview = document.getElementById("cv-preview");
   const sel = window.getSelection();
   if (!preview || !sel || sel.rangeCount === 0 || sel.isCollapsed) return null;
@@ -17,6 +34,38 @@ function selectionInsidePreview(): Range | null {
   const el = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
   if (!el || !preview.contains(el)) return null;
   return range;
+}
+
+function rangeStillInPreview(range: Range): boolean {
+  const preview = document.getElementById("cv-preview");
+  if (!preview) return false;
+  try {
+    const node = range.commonAncestorContainer;
+    const el =
+      node.nodeType === Node.ELEMENT_NODE
+        ? (node as Element)
+        : node.parentElement;
+    return Boolean(el && preview.contains(el));
+  } catch {
+    return false;
+  }
+}
+
+function selectionInsidePreview(): Range | null {
+  const live = readLivePreviewRange();
+  if (live) return live;
+
+  if (savedPreviewRange && rangeStillInPreview(savedPreviewRange)) {
+    const sel = window.getSelection();
+    try {
+      sel?.removeAllRanges();
+      sel?.addRange(savedPreviewRange);
+      return savedPreviewRange;
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }
 
 function normalizeText(value: string) {
@@ -125,20 +174,60 @@ function commitEditableAncestor() {
 
 export function applyFontFamilyToSelection(fontId: string) {
   const font = getCvFont(fontId);
-  return applyStylesToSelection({ fontFamily: font.family });
+  const ok = applyStylesToSelection({ fontFamily: font.family });
+  if (ok) savePreviewSelection();
+  return ok;
 }
 
 export function applyFontSizeToSelection(sizePt: number) {
-  return applyStylesToSelection({ fontSize: `${sizePt}pt` });
+  const ok = applyStylesToSelection({ fontSize: `${sizePt}pt` });
+  if (ok) savePreviewSelection();
+  return ok;
+}
+
+export function readSelectionFontSize(): number | null {
+  const range = selectionInsidePreview();
+  if (!range) return null;
+
+  const existing = fullySelectedFormatSpan(range);
+  if (existing?.style.fontSize) {
+    const styled = parseFloat(existing.style.fontSize);
+    if (Number.isFinite(styled)) return nearestStep(styled, FONT_SIZE_STEPS);
+  }
+
+  const el =
+    existing ??
+    (range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+      ? (range.commonAncestorContainer as HTMLElement)
+      : range.commonAncestorContainer.parentElement);
+  if (!el) return 10.5;
+
+  const computed = window.getComputedStyle(el);
+  const px = parseFloat(computed.fontSize);
+  if (!Number.isFinite(px)) return 10.5;
+  // CSS px → pt (96dpi CSS pixels)
+  return nearestStep(px * 0.75, FONT_SIZE_STEPS);
+}
+
+export function nudgeFontSizeOnSelection(direction: 1 | -1): number | false {
+  const current = readSelectionFontSize();
+  if (current == null) return false;
+  const next = nudgeStep(current, FONT_SIZE_STEPS, direction);
+  const ok = applyFontSizeToSelection(next);
+  return ok ? next : false;
 }
 
 export function applyWeightToSelection(weight: string) {
   const fontWeight = weight === "normal" ? "400" : weight;
-  return applyStylesToSelection({ fontWeight });
+  const ok = applyStylesToSelection({ fontWeight });
+  if (ok) savePreviewSelection();
+  return ok;
 }
 
 export function applyStyleToSelection(style: "normal" | "italic") {
-  return applyStylesToSelection({ fontStyle: style });
+  const ok = applyStylesToSelection({ fontStyle: style });
+  if (ok) savePreviewSelection();
+  return ok;
 }
 
 export function readSelectionLineHeight(): number | null {
@@ -203,6 +292,7 @@ export function nudgeLineHeightOnSelection(direction: 1 | -1): number | false {
     display: "block",
     lineHeight: String(next),
   });
+  if (ok) savePreviewSelection();
   return ok ? next : false;
 }
 
@@ -214,6 +304,7 @@ export function nudgeParagraphSpacingOnSelection(direction: 1 | -1): number | fa
     display: "block",
     marginBottom: `${next}pt`,
   });
+  if (ok) savePreviewSelection();
   return ok ? next : false;
 }
 
