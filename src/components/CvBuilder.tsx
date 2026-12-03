@@ -31,6 +31,7 @@ import {
 } from "@/lib/typography";
 
 const STORAGE_KEY = "tech-cv-builder:v1";
+const PHOTO_KEY = "tech-cv-builder:photo";
 const COLOR_KEY = "tech-cv-builder:page-color";
 const BORDER_KEY = "tech-cv-builder:page-border";
 const TEMPLATE_KEY = "tech-cv-builder:template";
@@ -69,6 +70,11 @@ function CvBuilderInner() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CvData;
+        const savedPhoto = localStorage.getItem(PHOTO_KEY) || "";
+        const photoUrl =
+          parsed.photoUrl && parsed.photoUrl.startsWith("data:")
+            ? parsed.photoUrl
+            : savedPhoto;
         setData({
           ...defaultCvData,
           ...parsed,
@@ -76,7 +82,7 @@ function CvBuilderInner() {
             parsed.references && parsed.references.length > 0
               ? parsed.references
               : defaultCvData.references,
-          photoUrl: parsed.photoUrl ?? "",
+          photoUrl,
           photoAlign: parsed.photoAlign === "right" ? "right" : "left",
           photoFrame: parsed.photoFrame ?? "circle",
           sectionTitles: {
@@ -123,7 +129,23 @@ function CvBuilderInner() {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    try {
+      // Keep the heavy data-URL out of the main draft blob when possible.
+      const { photoUrl, ...rest } = data;
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          ...rest,
+          photoUrl: photoUrl ? "stored" : "",
+        }),
+      );
+      if (photoUrl) localStorage.setItem(PHOTO_KEY, photoUrl);
+      else localStorage.removeItem(PHOTO_KEY);
+    } catch {
+      setNotice(
+        "Photo is available in this session, but this browser could not save it for later (storage limit).",
+      );
+    }
   }, [data, hydrated]);
 
   useEffect(() => {
@@ -165,6 +187,7 @@ function CvBuilderInner() {
     setError(null);
     setNotice("Form cleared. Draft removed from this browser.");
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(PHOTO_KEY);
   };
 
   const handleDownload = async () => {

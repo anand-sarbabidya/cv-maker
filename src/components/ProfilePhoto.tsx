@@ -1,27 +1,31 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import type { PhotoFrame } from "@/lib/cv-types";
-
-const FRAME_STYLE: Record<
-  PhotoFrame,
-  Pick<CSSProperties, "borderRadius" | "aspectRatio">
-> = {
-  circle: { borderRadius: "9999px", aspectRatio: "1 / 1" },
-  square: { borderRadius: "2px", aspectRatio: "1 / 1" },
-  rounded: { borderRadius: "12px", aspectRatio: "1 / 1" },
-  rectangle: { borderRadius: "4px", aspectRatio: "3 / 4" },
-  oval: { borderRadius: "50%", aspectRatio: "3 / 4" },
-};
 
 type Props = {
   url: string;
   frame: PhotoFrame;
-  /** CSS size for the photo box (width). Height follows frame aspect. */
+  /** Approximate width in CSS pixels */
   sizePt?: number;
   className?: string;
   accent?: string;
 };
+
+function frameRadius(frame: PhotoFrame): string {
+  switch (frame) {
+    case "circle":
+      return "9999px";
+    case "oval":
+      return "50%";
+    case "rounded":
+      return "12px";
+    case "square":
+      return "2px";
+    case "rectangle":
+    default:
+      return "4px";
+  }
+}
 
 export function ProfilePhoto({
   url,
@@ -31,22 +35,35 @@ export function ProfilePhoto({
   accent = "#94a3b8",
 }: Props) {
   if (!url) return null;
-  const shape = FRAME_STYLE[frame] ?? FRAME_STYLE.circle;
+
+  // Use explicit pixel sizes — aspect-ratio + height:100% often collapses to 0 in preview.
+  const width = Math.round(sizePt * (96 / 72)); // pt → px at 96dpi
+  const tall = frame === "rectangle" || frame === "oval";
+  const height = tall ? Math.round(width * (4 / 3)) : width;
 
   return (
     <div
-      className={`shrink-0 overflow-hidden bg-[var(--panel)] ${className}`}
+      className={`shrink-0 overflow-hidden ${className}`}
       style={{
-        width: `${sizePt}pt`,
-        ...shape,
-        boxShadow: `inset 0 0 0 1px ${accent}33`,
+        width,
+        height,
+        borderRadius: frameRadius(frame),
+        boxShadow: `inset 0 0 0 1px ${accent}55`,
+        backgroundColor: "#e2e8f0",
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}
         alt="Profile"
-        className="h-full w-full object-cover"
+        width={width}
+        height={height}
+        style={{
+          display: "block",
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+        }}
         draggable={false}
       />
     </div>
