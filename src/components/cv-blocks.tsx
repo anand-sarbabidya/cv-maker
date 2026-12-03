@@ -510,43 +510,32 @@ export function ProfileHeader({
           : undefined
       }
     >
-      {variant === "compact" ? (
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
-            {name}
-          </h1>
-          <p className="text-[10pt] font-semibold" style={{ color: template.muted }}>
-            {headline}
-          </p>
-        </div>
-      ) : (
-        <>
-          <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
-            {name}
-          </h1>
-          {variant === "executive" ? (
-            <div className="mb-3 h-1 w-24" style={{ backgroundColor: template.accent }} />
-          ) : null}
-          <p
-            className={
-              variant === "executive"
-                ? "mb-1 text-[12pt] font-medium tracking-wide"
-                : "mb-1 text-[11pt] font-medium"
-            }
-            style={{
-              color: variant === "centered" ? template.accent : template.muted,
-            }}
-          >
-            {headline}
-          </p>
-          {variant === "centered" ? (
-            <div
-              className="mx-auto mb-2 h-0.5 w-16"
-              style={{ backgroundColor: template.rule }}
-            />
-          ) : null}
-        </>
-      )}
+      <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
+        {name}
+      </h1>
+      {variant === "executive" ? (
+        <div className="mb-3 h-1 w-24" style={{ backgroundColor: template.accent }} />
+      ) : null}
+      <p
+        className={
+          variant === "executive"
+            ? "mb-1 text-[12pt] font-medium tracking-wide"
+            : variant === "compact"
+              ? "mb-1 text-[10pt] font-semibold"
+              : "mb-1 text-[11pt] font-medium"
+        }
+        style={{
+          color: variant === "centered" ? template.accent : template.muted,
+        }}
+      >
+        {headline}
+      </p>
+      {variant === "centered" ? (
+        <div
+          className="mx-auto mb-2 h-0.5 w-16"
+          style={{ backgroundColor: template.rule }}
+        />
+      ) : null}
       <ContactFields
         data={data}
         template={template}
