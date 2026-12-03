@@ -53,17 +53,22 @@ function rangeStillInPreview(range: Range): boolean {
 
 function selectionInsidePreview(): Range | null {
   const live = readLivePreviewRange();
-  if (live) return live;
+  if (live) {
+    savedPreviewRange = live.cloneRange();
+    return live;
+  }
 
   if (savedPreviewRange && rangeStillInPreview(savedPreviewRange)) {
-    const sel = window.getSelection();
+    // Prefer restoring into the live Selection so the highlight stays visible,
+    // but still return the saved Range if the browser refuses addRange.
     try {
+      const sel = window.getSelection();
       sel?.removeAllRanges();
       sel?.addRange(savedPreviewRange);
-      return savedPreviewRange;
     } catch {
-      return null;
+      // ignore — Range object remains usable for wrap/update
     }
+    return savedPreviewRange;
   }
   return null;
 }
@@ -309,7 +314,8 @@ export function nudgeParagraphSpacingOnSelection(direction: 1 | -1): number | fa
 }
 
 export function hasPreviewSelection() {
-  return Boolean(selectionInsidePreview());
+  if (readLivePreviewRange()) return true;
+  return Boolean(savedPreviewRange && rangeStillInPreview(savedPreviewRange));
 }
 
 /** Strip tags for plain form inputs while keeping line breaks. */

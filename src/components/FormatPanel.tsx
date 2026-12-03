@@ -40,7 +40,7 @@ export function FormatPanel({
   const [lineHeight, setLineHeight] = useState(1.25);
   const [paragraphSpacing, setParagraphSpacing] = useState(0);
   const [fontSizePt, setFontSizePt] = useState(10.5);
-  const [fontSelectKey, setFontSelectKey] = useState(0);
+  const [fontPickerOpen, setFontPickerOpen] = useState(false);
   const font = getCvFont(value.fontId);
 
   useEffect(() => {
@@ -158,31 +158,49 @@ export function FormatPanel({
       </div>
 
       <FieldLabel>Selection font</FieldLabel>
-      <select
-        key={fontSelectKey}
-        className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs disabled:opacity-50"
-        defaultValue=""
-        disabled={!previewEditable}
-        onPointerDown={() => savePreviewSelection()}
-        onFocus={() => savePreviewSelection()}
-        onChange={(e) => {
-          const id = e.target.value;
-          if (!id) return;
-          const chosen = getCvFont(id);
-          requireSelection(
-            () => applyFontFamilyToSelection(id),
-            chosen.name,
-          );
-          setFontSelectKey((k) => k + 1);
-        }}
-      >
-        <option value="">Apply font to selection…</option>
-        {CV_FONTS.map((f) => (
-          <option key={f.id} value={f.id} style={{ fontFamily: f.family }}>
-            {f.name}
-          </option>
-        ))}
-      </select>
+      <div className="mb-3">
+        <button
+          type="button"
+          disabled={!previewEditable}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            savePreviewSelection();
+          }}
+          onClick={() => setFontPickerOpen((open) => !open)}
+          className="flex w-full items-center justify-between rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-left text-xs font-semibold text-[var(--ink)] disabled:opacity-50"
+        >
+          <span>{fontPickerOpen ? "Choose a font" : "Apply font to selection…"}</span>
+          <span aria-hidden className="text-[10px] text-[var(--muted)]">
+            {fontPickerOpen ? "▲" : "▼"}
+          </span>
+        </button>
+        {fontPickerOpen ? (
+          <div className="mt-1 max-h-40 overflow-y-auto rounded-md border border-[var(--line)] bg-white p-1">
+            {CV_FONTS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                disabled={!previewEditable}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  savePreviewSelection();
+                }}
+                onClick={() => {
+                  requireSelection(
+                    () => applyFontFamilyToSelection(f.id),
+                    f.name,
+                  );
+                  setFontPickerOpen(false);
+                }}
+                className="block w-full rounded px-2 py-1.5 text-left text-xs text-[var(--ink)] hover:bg-[var(--panel)] disabled:opacity-50"
+                style={{ fontFamily: f.family }}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
 
       <SpacingStepper
         label="Selection size"
