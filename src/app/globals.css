@@ -3,46 +3,47 @@
 @tailwind utilities;
 
 :root {
-  --ink: #101828;
-  --muted: #5b6577;
-  --line: #d9e0ea;
-  --accent: #0d5c63;
-  --accent-deep: #09474d;
-  --accent-soft: #e4f2f3;
-  --wash: #eef2f6;
-  --panel: #f6f8fb;
-  --surface: rgba(255, 255, 255, 0.86);
+  /* Platinum studio: cool graphite + champagne bronze */
+  --ink: #121316;
+  --muted: #6b6e76;
+  --line: #e0e1e5;
+  --accent: #8f6b3d;
+  --accent-deep: #6f522e;
+  --accent-soft: #f3eee6;
+  --wash: #f2f2f4;
+  --panel: #f7f7f8;
+  --surface: rgba(255, 255, 255, 0.88);
   --surface-solid: #ffffff;
-  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px rgba(16, 24, 40, 0.06);
-  --shadow-lift: 0 18px 48px rgba(16, 24, 40, 0.12);
+  --shadow-soft: 0 1px 2px rgba(18, 19, 22, 0.04), 0 14px 36px rgba(18, 19, 22, 0.06);
+  --shadow-lift: 0 22px 50px rgba(18, 19, 22, 0.12);
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --background: var(--wash);
   --foreground: var(--ink);
 
-  --land-ink: #0b1220;
-  --land-muted: #5a6678;
-  --land-line: #cfd8e3;
-  --land-accent: #0d5c63;
-  --land-accent-deep: #09474d;
-  --land-wash: #e9eef4;
-  --land-surface: rgba(255, 255, 255, 0.72);
+  --land-ink: #101114;
+  --land-muted: #686b73;
+  --land-line: #dbdde2;
+  --land-accent: #8f6b3d;
+  --land-accent-deep: #6f522e;
+  --land-wash: #f0f0f2;
+  --land-surface: rgba(255, 255, 255, 0.74);
 }
 
 @layer base {
   body {
     color: var(--foreground);
     background:
-      radial-gradient(1100px 560px at 8% -12%, rgba(13, 92, 99, 0.1), transparent 55%),
-      radial-gradient(900px 480px at 100% 0%, rgba(47, 84, 150, 0.08), transparent 52%),
-      linear-gradient(180deg, #f3f6fa 0%, var(--wash) 48%, #e8edf3 100%);
+      radial-gradient(1000px 540px at 6% -14%, rgba(143, 107, 61, 0.1), transparent 56%),
+      radial-gradient(860px 460px at 100% 0%, rgba(18, 19, 22, 0.05), transparent 52%),
+      linear-gradient(180deg, #f6f6f7 0%, var(--wash) 46%, #ececef 100%);
     min-height: 100vh;
     letter-spacing: -0.011em;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--accent) 22%, white);
+    background: color-mix(in srgb, var(--accent) 24%, white);
     color: var(--ink);
   }
 }
@@ -69,7 +70,7 @@
     font-weight: 600;
     background: var(--accent);
     color: #fff;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 8px 20px rgba(13, 92, 99, 0.22);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 8px 22px rgba(111, 82, 46, 0.24);
     transition: background-color 0.15s ease, opacity 0.15s ease;
   }
 
@@ -206,26 +207,26 @@
 
 .landing {
   background:
-    radial-gradient(980px 520px at 88% 0%, rgba(13, 92, 99, 0.16), transparent 58%),
-    radial-gradient(720px 460px at -8% 18%, rgba(47, 84, 150, 0.12), transparent 55%),
-    linear-gradient(165deg, #e7eef5 0%, #eef3f7 42%, #f5f7fa 100%);
+    radial-gradient(980px 520px at 88% 0%, rgba(143, 107, 61, 0.14), transparent 58%),
+    radial-gradient(720px 460px at -8% 18%, rgba(18, 19, 22, 0.07), transparent 55%),
+    linear-gradient(165deg, #f4f4f5 0%, #f1f1f3 42%, #f7f7f8 100%);
 }
 
 .landing-hero-plane {
   background:
     linear-gradient(
       120deg,
-      rgba(11, 18, 32, 0.05) 0%,
+      rgba(16, 17, 20, 0.045) 0%,
       transparent 38%,
-      rgba(13, 92, 99, 0.06) 100%
+      rgba(143, 107, 61, 0.07) 100%
     ),
-    radial-gradient(ellipse 70% 55% at 70% 40%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 70% 40%, rgba(255, 255, 255, 0.6), transparent 70%),
     repeating-linear-gradient(
       -16deg,
       transparent,
       transparent 22px,
-      rgba(13, 92, 99, 0.028) 22px,
-      rgba(13, 92, 99, 0.028) 23px
+      rgba(143, 107, 61, 0.03) 22px,
+      rgba(143, 107, 61, 0.03) 23px
     );
 }
 

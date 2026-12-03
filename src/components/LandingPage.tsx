@@ -22,7 +22,7 @@ export function LandingPage() {
             className="rounded-lg bg-[var(--land-accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--land-accent-deep)]"
             style={{
               boxShadow:
-                "0 1px 0 rgba(255,255,255,0.12) inset, 0 10px 24px rgba(13,92,99,0.25)",
+                "0 1px 0 rgba(255,255,255,0.14) inset, 0 10px 24px rgba(111,82,46,0.28)",
             }}
           >
             Open builder
@@ -34,7 +34,7 @@ export function LandingPage() {
         <div aria-hidden className="landing-hero-plane absolute inset-0 -z-10" />
         <div
           aria-hidden
-          className="landing-glow absolute -right-24 top-16 -z-10 h-[420px] w-[420px] rounded-[40%] bg-[radial-gradient(circle,rgba(13,92,99,0.22),transparent_68%)] blur-2xl"
+          className="landing-glow absolute -right-24 top-16 -z-10 h-[420px] w-[420px] rounded-[40%] bg-[radial-gradient(circle,rgba(143,107,61,0.2),transparent_68%)] blur-2xl"
         />
 
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24 lg:pt-10">
@@ -52,7 +52,7 @@ export function LandingPage() {
                 className="rounded-lg bg-[var(--land-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--land-accent-deep)]"
                 style={{
                   boxShadow:
-                    "0 1px 0 rgba(255,255,255,0.12) inset, 0 14px 32px rgba(13,92,99,0.28)",
+                    "0 1px 0 rgba(255,255,255,0.14) inset, 0 14px 32px rgba(111,82,46,0.3)",
                 }}
               >
                 Start building
@@ -70,37 +70,37 @@ export function LandingPage() {
             className="landing-float relative mx-auto w-full max-w-md lg:max-w-none"
             aria-hidden
           >
-            <div className="landing-sheet absolute -right-3 top-8 h-[76%] w-[78%] rotate-[7deg] rounded-md bg-[#c9d7e4]/55" />
+            <div className="landing-sheet absolute -right-3 top-8 h-[76%] w-[78%] rotate-[7deg] rounded-md bg-[#ddd6cb]/55" />
             <div
-              className="landing-sheet relative overflow-hidden rounded-md border border-white/70 bg-[#f8fafc]"
-              style={{ boxShadow: "0 28px 64px rgba(11,18,32,0.2)" }}
+              className="landing-sheet relative overflow-hidden rounded-md border border-white/70 bg-[#fafafa]"
+              style={{ boxShadow: "0 28px 64px rgba(16,17,20,0.18)" }}
             >
-              <div className="flex items-end justify-between bg-[#0d5c63] px-5 py-4 text-white">
+              <div className="flex items-end justify-between bg-[#17181c] px-5 py-4 text-white">
                 <div>
                   <div className="h-3.5 w-32 rounded-sm bg-white/95" />
                   <div className="mt-2 h-2 w-44 rounded-sm bg-white/40" />
                 </div>
-                <div className="h-12 w-12 rounded-full border-2 border-white/35 bg-white/20" />
+                <div className="h-12 w-12 rounded-md border-2 border-[#c4a574]/55 bg-[#c4a574]/20" />
               </div>
               <div className="space-y-3.5 px-5 py-5">
-                <div className="h-2 w-20 rounded-sm bg-[#0d5c63]/85" />
-                <div className="h-2 w-full rounded-sm bg-slate-200/90" />
-                <div className="h-2 w-[94%] rounded-sm bg-slate-200/90" />
-                <div className="h-2 w-16 rounded-sm bg-[#0d5c63]/85 pt-1" />
+                <div className="h-2 w-20 rounded-sm bg-[#8f6b3d]/90" />
+                <div className="h-2 w-full rounded-sm bg-neutral-200/90" />
+                <div className="h-2 w-[94%] rounded-sm bg-neutral-200/90" />
+                <div className="h-2 w-16 rounded-sm bg-[#8f6b3d]/90 pt-1" />
                 <div className="grid grid-cols-[0.85fr_1.15fr] gap-3 pt-1">
-                  <div className="space-y-2 rounded-md bg-[#12353a] p-3.5">
-                    <div className="h-2 w-14 rounded-sm bg-white/75" />
+                  <div className="space-y-2 rounded-md bg-[#1a1b1f] p-3.5">
+                    <div className="h-2 w-14 rounded-sm bg-[#c4a574]/85" />
                     <div className="h-1.5 w-full rounded-sm bg-white/30" />
                     <div className="h-1.5 w-[82%] rounded-sm bg-white/30" />
                     <div className="mt-2 h-1.5 w-full rounded-sm bg-white/25" />
                     <div className="h-1.5 w-[70%] rounded-sm bg-white/25" />
                   </div>
                   <div className="space-y-2 py-1">
-                    <div className="h-1.5 w-full rounded-sm bg-slate-200" />
-                    <div className="h-1.5 w-[90%] rounded-sm bg-slate-200" />
-                    <div className="h-1.5 w-[72%] rounded-sm bg-slate-200" />
-                    <div className="h-1.5 w-full rounded-sm bg-slate-200" />
-                    <div className="h-1.5 w-[84%] rounded-sm bg-slate-200" />
+                    <div className="h-1.5 w-full rounded-sm bg-neutral-200" />
+                    <div className="h-1.5 w-[90%] rounded-sm bg-neutral-200" />
+                    <div className="h-1.5 w-[72%] rounded-sm bg-neutral-200" />
+                    <div className="h-1.5 w-full rounded-sm bg-neutral-200" />
+                    <div className="h-1.5 w-[84%] rounded-sm bg-neutral-200" />
                   </div>
                 </div>
               </div>
