@@ -103,17 +103,6 @@ function nudgeStep(current: number, steps: readonly number[], direction: 1 | -1)
   return steps[nextIndex];
 }
 
-function selectionElement(): HTMLElement | null {
-  const range = selectionInsidePreview();
-  if (!range) return null;
-  const node = range.commonAncestorContainer;
-  const el =
-    node.nodeType === Node.ELEMENT_NODE
-      ? (node as HTMLElement)
-      : node.parentElement;
-  return el;
-}
-
 function commitEditableAncestor() {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0) return;
