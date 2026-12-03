@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #152033;
+  --muted: #5b6578;
+  --line: #d5dde8;
+  --accent: #0f4c81;
+  --accent-deep: #0a355c;
+  --accent-soft: #e8f1f8;
+  --wash: #eef3f8;
+  --panel: #f7f9fc;
+  --background: var(--wash);
+  --foreground: var(--ink);
+
+  --land-ink: #071825;
+  --land-muted: #4d5d6d;
+  --land-line: #c9d6e0;
+  --land-accent: #0f766e;
+  --land-accent-deep: #0b5f59;
+  --land-wash: #e8eef2;
+}
+
+body {
+  color: var(--foreground);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #d7e6f4 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #dfeae4 0%, transparent 50%),
+    var(--wash);
+  min-height: 100vh;
+}
+
+.landing {
+  background:
+    radial-gradient(900px 480px at 85% 8%, rgba(15, 118, 110, 0.14), transparent 55%),
+    radial-gradient(700px 420px at 0% 0%, rgba(15, 76, 129, 0.12), transparent 50%),
+    linear-gradient(180deg, #edf3f6 0%, #e8eef2 45%, #f4f7f9 100%);
+}
+
+.landing-hero-plane {
+  background:
+    linear-gradient(115deg, rgba(7, 24, 37, 0.04), transparent 42%),
+    repeating-linear-gradient(
+      -18deg,
+      transparent,
+      transparent 18px,
+      rgba(15, 76, 129, 0.035) 18px,
+      rgba(15, 76, 129, 0.035) 19px
+    );
+}
+
+.landing-rise {
+  animation: landing-rise 0.85s ease-out both;
+}
+
+.landing-rise-delay {
+  animation: landing-rise 0.9s ease-out both;
+  animation-delay: 0.12s;
+}
+
+.landing-float {
+  animation: landing-float 5.5s ease-in-out infinite;
+}
+
+.landing-sheet {
+  animation: landing-sheet-in 1s ease-out both;
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes landing-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-rise,
+  .landing-rise-delay,
+  .landing-float,
+  .landing-sheet {
+    animation: none;
+  }
+}
+
+.cv-sheet {
+  box-shadow: none;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #cv-preview,
+  #cv-preview * {
+    visibility: visible;
+  }
+
+  #cv-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 210mm;
+  }
+}
