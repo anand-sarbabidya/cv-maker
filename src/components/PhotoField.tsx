@@ -47,7 +47,6 @@ async function fileToCompressedDataUrl(file: File): Promise<string> {
     bitmap.close();
     return canvas.toDataURL("image/jpeg", JPEG_QUALITY);
   } catch {
-    // Fallback when createImageBitmap is unavailable
     const raw = await readFileAsDataUrl(file);
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image();
@@ -77,6 +76,7 @@ export function PhotoField({
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(() => !photoUrl);
 
   const onPick = async (file: File | null) => {
     if (!file) return;
@@ -97,12 +97,37 @@ export function PhotoField({
     }
   };
 
+  const alignLabel =
+    PHOTO_ALIGN_OPTIONS.find((o) => o.id === photoAlign)?.label ?? "Left";
+  const frameLabel =
+    PHOTO_FRAME_OPTIONS.find((o) => o.id === photoFrame)?.label ?? "Circular";
+
   return (
     <div className="space-y-3">
-      <p className="text-xs text-[var(--muted)]">
-        Optional. Upload a photo, pick left or right placement for the preview,
-        and choose a frame shape.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[var(--muted)]">
+          Optional. Upload a photo, pick left or right placement, then press Done.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {editing ? (
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+            >
+              Done
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
+            >
+              Edit
+            </button>
+          )}
+        </div>
+      </div>
 
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex h-[96px] w-[96px] items-center justify-center overflow-hidden rounded-lg border border-dashed border-[var(--line)] bg-[var(--panel)]">
@@ -116,107 +141,128 @@ export function PhotoField({
         </div>
 
         <div className="min-w-0 flex-1 space-y-2">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => void onPick(e.target.files?.[0] ?? null)}
-          />
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-deep)] disabled:opacity-50"
-            >
-              {busy ? "Uploading…" : photoUrl ? "Replace photo" : "Upload photo"}
-            </button>
-            {photoUrl ? (
-              <button
-                type="button"
-                onClick={() => onChange({ photoUrl: "" })}
-                className="rounded-md border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--ink)]"
-              >
-                Remove
-              </button>
-            ) : null}
-          </div>
-          {error ? (
-            <p className="text-xs font-medium text-red-700" role="alert">
-              {error}
+          {editing ? (
+            <>
+              <input
+                ref={inputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => void onPick(e.target.files?.[0] ?? null)}
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => inputRef.current?.click()}
+                  className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-deep)] disabled:opacity-50"
+                >
+                  {busy
+                    ? "Uploading…"
+                    : photoUrl
+                      ? "Replace photo"
+                      : "Upload photo"}
+                </button>
+                {photoUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ photoUrl: "" })}
+                    className="rounded-md border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--ink)]"
+                  >
+                    Remove
+                  </button>
+                ) : null}
+              </div>
+              {error ? (
+                <p className="text-xs font-medium text-red-700" role="alert">
+                  {error}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-xs text-[var(--muted)]">
+              {photoUrl
+                ? `${alignLabel} · ${frameLabel}`
+                : "No photo added yet. Click Edit to upload."}
             </p>
-          ) : null}
+          )}
         </div>
       </div>
 
-      <div>
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-          Preview alignment
-        </p>
-        <div className="grid grid-cols-2 gap-1.5 sm:max-w-xs">
-          {PHOTO_ALIGN_OPTIONS.map((option) => {
-            const selected = photoAlign === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => onChange({ photoAlign: option.id })}
-                className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
-                  selected
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] ring-2 ring-[var(--accent)]/25"
-                    : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--panel)]"
-                }`}
-                style={{ textAlign: option.id }}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {editing ? (
+        <>
+          <div>
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              Preview alignment
+            </p>
+            <div className="grid grid-cols-2 gap-1.5 sm:max-w-xs">
+              {PHOTO_ALIGN_OPTIONS.map((option) => {
+                const selected = photoAlign === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => onChange({ photoAlign: option.id })}
+                    className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
+                      selected
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] ring-2 ring-[var(--accent)]/25"
+                        : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--panel)]"
+                    }`}
+                    style={{ textAlign: option.id }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-      <div>
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-          Frame structure
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {PHOTO_FRAME_OPTIONS.map((option) => {
-            const selected = photoFrame === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => onChange({ photoFrame: option.id })}
-                className={`flex flex-col items-center gap-1.5 rounded-md border px-2.5 py-2 text-[10px] font-semibold transition ${
-                  selected
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] ring-2 ring-[var(--accent)]/25"
-                    : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--panel)]"
-                }`}
-              >
-                <span
-                  className="block border border-current/30 bg-[var(--panel)]"
-                  style={{
-                    width: option.id === "rectangle" || option.id === "oval" ? 22 : 28,
-                    height: 28,
-                    borderRadius:
-                      option.id === "circle"
-                        ? 999
-                        : option.id === "oval"
-                          ? "50%"
-                          : option.id === "rounded"
-                            ? 8
-                            : option.id === "square"
-                              ? 2
-                              : 4,
-                  }}
-                />
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          <div>
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+              Frame structure
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {PHOTO_FRAME_OPTIONS.map((option) => {
+                const selected = photoFrame === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => onChange({ photoFrame: option.id })}
+                    className={`flex flex-col items-center gap-1.5 rounded-md border px-2.5 py-2 text-[10px] font-semibold transition ${
+                      selected
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] ring-2 ring-[var(--accent)]/25"
+                        : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--panel)]"
+                    }`}
+                  >
+                    <span
+                      className="block border border-current/30 bg-[var(--panel)]"
+                      style={{
+                        width:
+                          option.id === "rectangle" || option.id === "oval"
+                            ? 22
+                            : 28,
+                        height: 28,
+                        borderRadius:
+                          option.id === "circle"
+                            ? 999
+                            : option.id === "oval"
+                              ? "50%"
+                              : option.id === "rounded"
+                                ? 8
+                                : option.id === "square"
+                                  ? 2
+                                  : 4,
+                      }}
+                    />
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }
