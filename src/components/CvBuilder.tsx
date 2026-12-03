@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
+import { A4Stage } from "@/components/A4Stage";
 import { CvForm } from "@/components/CvForm";
 import { CvPreview } from "@/components/CvPreview";
 import { FormatPanel } from "@/components/FormatPanel";
@@ -29,7 +30,9 @@ const STORAGE_KEY = "tech-cv-builder:v1";
 const COLOR_KEY = "tech-cv-builder:page-color";
 const TEMPLATE_KEY = "tech-cv-builder:template";
 const TYPE_KEY = "tech-cv-builder:typography";
-const EDIT_KEY = "tech-cv-builder:preview-edit";
+const STEP_KEY = "tech-cv-builder:step";
+
+type Step = "content" | "design";
 
 export function CvBuilder() {
   return (
@@ -41,6 +44,7 @@ export function CvBuilder() {
 
 function CvBuilderInner() {
   const searchParams = useSearchParams();
+  const [step, setStep] = useState<Step>("content");
   const [data, setData] = useState<CvData>(defaultCvData);
   const [pageColorId, setPageColorId] = useState<PageColorId>(DEFAULT_PAGE_COLOR);
   const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
@@ -81,8 +85,12 @@ function CvBuilderInner() {
           setTypography({ ...DEFAULT_TYPOGRAPHY, ...parsedType });
         }
       }
-      const savedEdit = localStorage.getItem(EDIT_KEY);
-      if (savedEdit != null) setPreviewEditable(savedEdit === "1");
+      const savedStep = localStorage.getItem(STEP_KEY);
+      if (savedStep === "content" || savedStep === "design") setStep(savedStep);
+      // Landing template links jump straight into design styling
+      if (queryTemplate && CV_TEMPLATES.some((t) => t.id === queryTemplate)) {
+        setStep("design");
+      }
     } catch {
       // ignore corrupt local drafts
     }
@@ -111,8 +119,8 @@ function CvBuilderInner() {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(EDIT_KEY, previewEditable ? "1" : "0");
-  }, [previewEditable, hydrated]);
+    localStorage.setItem(STEP_KEY, step);
+  }, [step, hydrated]);
 
   const handleChange = (next: CvData) => {
     startTransition(() => setData(next));
@@ -139,7 +147,6 @@ function CvBuilderInner() {
       return;
     }
 
-    // Capture only the preview sheet — never form controls, color dots, or template cards
     const sheet = document.getElementById("cv-preview");
     if (!sheet) {
       setError("Preview not ready. Refresh and try again.");
@@ -148,9 +155,7 @@ function CvBuilderInner() {
 
     setDownloading(true);
     try {
-      if (document.fonts?.ready) {
-        await document.fonts.ready;
-      }
+      if (document.fonts?.ready) await document.fonts.ready;
       const html2canvas = (await import("html2canvas")).default;
       const { jsPDF } = await import("jspdf");
 
@@ -161,7 +166,6 @@ function CvBuilderInner() {
         logging: false,
         windowWidth: sheet.scrollWidth,
         onclone: (doc) => {
-          // Strip edit rings from the PDF clone
           doc.querySelectorAll(".cv-editable").forEach((el) => {
             el.classList.remove(
               "ring-2",
@@ -175,12 +179,7 @@ function CvBuilderInner() {
       });
 
       const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
-
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
       const imgWidth = pageWidth;
@@ -188,10 +187,8 @@ function CvBuilderInner() {
 
       let heightLeft = imgHeight;
       let position = 0;
-
       pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
       heightLeft -= pageHeight;
-
       while (heightLeft > 1) {
         position = heightLeft - imgHeight;
         pdf.addPage();
@@ -204,7 +201,7 @@ function CvBuilderInner() {
         .replace(/[^\w\s-]/g, "")
         .replace(/\s+/g, "_");
       pdf.save(`${safeName || "Tech"}_CV.pdf`);
-      setNotice("PDF downloaded from the preview page only.");
+      setNotice("PDF downloaded from the A4 preview only.");
     } catch (err) {
       console.error(err);
       setError("Could not generate the PDF. Try again in Chrome or Firefox.");
@@ -213,35 +210,67 @@ function CvBuilderInner() {
     }
   };
 
+  const preview = (
+    <CvPreview
+      data={data}
+      pageColor={pageColor}
+      templateId={templateId}
+      typography={typography}
+      editable={step === "design" ? previewEditable : false}
+      onFieldChange={handlePreviewFieldChange}
+    />
+  );
+
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
       <GoogleFontsLoader />
-      <header className="mb-8 max-w-3xl">
+
+      <header className="mb-5 max-w-3xl">
         <Link
           href="/"
-          className="mb-4 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
+          className="mb-3 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
         >
           ← Back to home
         </Link>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-[var(--accent)] sm:text-5xl">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--accent)] sm:text-4xl">
           Tech CV Builder
         </h1>
-        <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
-          Edit in the form or click the live preview. Use the format panel for fonts
-          and weight. PDF exports only the preview sheet.
+        <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">
+          {step === "content"
+            ? "Step 1 — Enter your information. The A4 preview updates as you go."
+            : "Step 2 — Choose a template, page color, and format selected text."}
         </p>
+        <div className="mt-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+          <span
+            className={
+              step === "content" ? "text-[var(--accent)]" : "text-[var(--muted)]"
+            }
+          >
+            1. Content
+          </span>
+          <span aria-hidden>→</span>
+          <span
+            className={
+              step === "design" ? "text-[var(--accent)]" : "text-[var(--muted)]"
+            }
+          >
+            2. Design
+          </span>
+        </div>
       </header>
 
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-[var(--line)] bg-[var(--wash)]/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-4">
+      <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-[var(--line)] bg-[var(--wash)]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-4">
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={downloading}
-            className="inline-flex items-center justify-center rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent-deep)] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {downloading ? "Preparing PDF…" : "Download PDF"}
-          </button>
+          {step === "design" ? (
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="inline-flex items-center justify-center rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {downloading ? "Preparing PDF…" : "Download PDF"}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={handleClear}
@@ -250,7 +279,7 @@ function CvBuilderInner() {
             Clear form
           </button>
           <p className="text-xs text-[var(--muted)] sm:ml-auto">
-            Draft, page color, and template autosave in this browser.
+            Draft autosaves in this browser.
           </p>
         </div>
         {error ? (
@@ -265,18 +294,26 @@ function CvBuilderInner() {
         ) : null}
       </div>
 
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.25fr)]">
-        <CvForm key={formEpoch} data={data} onChange={handleChange} />
-
-        <div className="lg:sticky lg:top-24">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
-              Live preview
-            </h2>
-            <span className="text-xs text-[var(--muted)]">A4 · PDF = preview only</span>
+      {step === "content" ? (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,420px)] xl:grid-cols-[minmax(0,1fr)_minmax(360px,480px)]">
+          <div>
+            <CvForm key={formEpoch} data={data} onChange={handleChange} />
           </div>
-
-          <div className="mb-3 rounded-xl border border-[var(--line)] bg-white/90 px-3 py-2.5 shadow-sm">
+          <div className="lg:sticky lg:top-24">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
+                A4 preview
+              </h2>
+              <span className="text-xs text-[var(--muted)]">210 × 297 mm</span>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-[var(--line)] shadow-sm">
+              <A4Stage>{preview}</A4Stage>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[var(--line)] bg-white/90 px-3 py-2.5 shadow-sm">
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
                 Page color
@@ -312,20 +349,15 @@ function CvBuilderInner() {
 
           <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
             <TemplatePicker selectedId={templateId} onSelect={setTemplateId} />
-
-            <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--line)] shadow-[0_18px_50px_rgba(15,40,70,0.12)]">
-              <div className="max-h-[85vh] overflow-auto bg-[#dfe6ef]">
-                <CvPreview
-                  data={data}
-                  pageColor={pageColor}
-                  templateId={templateId}
-                  typography={typography}
-                  editable={previewEditable}
-                  onFieldChange={handlePreviewFieldChange}
-                />
+            <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--line)] shadow-sm">
+              <div className="mb-0 flex items-center justify-between border-b border-[var(--line)] bg-white/90 px-3 py-2">
+                <h2 className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink)]">
+                  A4 preview
+                </h2>
+                <span className="text-xs text-[var(--muted)]">210 × 297 mm</span>
               </div>
+              <A4Stage>{preview}</A4Stage>
             </div>
-
             <FormatPanel
               value={typography}
               onChange={setTypography}
@@ -334,6 +366,38 @@ function CvBuilderInner() {
             />
           </div>
         </div>
+      )}
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
+        {step === "design" ? (
+          <button
+            type="button"
+            onClick={() => setStep("content")}
+            className="rounded-md border border-[var(--line)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
+          >
+            ← Back to content
+          </button>
+        ) : (
+          <span />
+        )}
+        {step === "content" ? (
+          <button
+            type="button"
+            onClick={() => setStep("design")}
+            className="ml-auto rounded-md bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-deep)]"
+          >
+            Next: Design →
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={downloading}
+            className="rounded-md bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-deep)] disabled:opacity-60"
+          >
+            {downloading ? "Preparing PDF…" : "Download PDF"}
+          </button>
+        )}
       </div>
     </div>
   );

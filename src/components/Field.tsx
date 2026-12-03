@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RefineKind, shouldRefineField } from "@/lib/refine";
+import { stripHtml } from "@/lib/selection-format";
 
 type FieldProps = {
   label: string;
@@ -34,9 +35,10 @@ export function Field({
   refineKind,
 }: FieldProps) {
   const id = `${fieldKey}-${label}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const [editing, setEditing] = useState(() => !value.trim());
-  const [baseline, setBaseline] = useState(value);
-  const [draft, setDraft] = useState(value);
+  const plainValue = stripHtml(value);
+  const [editing, setEditing] = useState(() => !plainValue.trim());
+  const [baseline, setBaseline] = useState(plainValue);
+  const [draft, setDraft] = useState(plainValue);
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState<SuggestionState>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -45,22 +47,22 @@ export function Field({
   // Keep locked display in sync when parent value changes externally (accept suggestion, clear form)
   useEffect(() => {
     if (!editing) {
-      setDraft(value);
+      setDraft(plainValue);
     }
-  }, [value, editing]);
+  }, [plainValue, editing]);
 
   useEffect(() => {
     // New empty field after clear → open for entry
-    if (!value.trim() && !editing && baseline === "") {
+    if (!plainValue.trim() && !editing && baseline === "") {
       setEditing(true);
     }
-  }, [value, editing, baseline]);
+  }, [plainValue, editing, baseline]);
 
   const shared =
     "w-full rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/70 shadow-sm outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 disabled:cursor-not-allowed disabled:bg-[var(--panel)] disabled:text-[var(--ink)]";
 
   const canRefine = Boolean(refineKind);
-  const currentText = editing ? draft : value;
+  const currentText = editing ? draft : plainValue;
 
   const requestRefine = async (text: string) => {
     if (!refineKind) {
@@ -125,8 +127,8 @@ export function Field({
   };
 
   const startEditing = () => {
-    setBaseline(value);
-    setDraft(value);
+    setBaseline(plainValue);
+    setDraft(plainValue);
     setEditing(true);
     setSuggestion(null);
     setStatus(null);
@@ -210,7 +212,7 @@ export function Field({
           id={id}
           rows={rows}
           className={`${shared} resize-y`}
-          value={editing ? draft : value}
+          value={editing ? draft : plainValue}
           placeholder={placeholder}
           disabled={!editing}
           onChange={(e) => setDraft(e.target.value)}
@@ -220,7 +222,7 @@ export function Field({
           id={id}
           type={type}
           className={shared}
-          value={editing ? draft : value}
+          value={editing ? draft : plainValue}
           placeholder={placeholder}
           disabled={!editing}
           onChange={(e) => setDraft(e.target.value)}

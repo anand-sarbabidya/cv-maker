@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { usePreviewEdit } from "@/components/PreviewEditContext";
+import { isRichHtml, stripHtml } from "@/lib/selection-format";
 
 type Props = {
   path: string;
@@ -27,25 +34,86 @@ export function EditableText({
   const ref = useRef<HTMLElement>(null);
   const Tag = as;
 
+  const writeValue = (el: HTMLElement, next: string, forceHtml = false) => {
+    if (forceHtml || isRichHtml(next)) {
+      el.innerHTML = next || "";
+    } else {
+      el.textContent = next || "";
+    }
+  };
+
+  useEffect(() => {
+    if (!ref.current) return;
+    if (editing) return;
+    writeValue(ref.current, value || (editable ? "" : value));
+    if (!value && editable && !editing) {
+      ref.current.textContent = placeholder;
+    }
+  }, [value, editing, editable, placeholder]);
+
   useEffect(() => {
     if (!editing || !ref.current) return;
     ref.current.focus();
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(ref.current);
-    range.collapse(false);
-    selection?.removeAllRanges();
-    selection?.addRange(range);
   }, [editing]);
 
   useEffect(() => {
-    if (editing || !ref.current) return;
-    if (ref.current.innerText !== value) {
-      ref.current.innerText = value || "";
+    const node = ref.current;
+    if (!node) return;
+    const onRichCommit = (event: Event) => {
+      const detail = (event as CustomEvent<{ path: string; html: string }>).detail;
+      if (!detail || detail.path !== path) return;
+      onFieldChange(path, detail.html);
+    };
+    node.addEventListener("cv-rich-commit", onRichCommit);
+    return () => node.removeEventListener("cv-rich-commit", onRichCommit);
+  }, [path, onFieldChange]);
+
+  const commit = () => {
+    if (!ref.current) {
+      setEditing(false);
+      return;
     }
-  }, [value, editing]);
+    const html = ref.current.innerHTML.replace(/\u00a0/g, " ");
+    const text = (ref.current.innerText || "").replace(/\u00a0/g, " ");
+    if (text.trim() === placeholder) {
+      onFieldChange(path, "");
+      setEditing(false);
+      return;
+    }
+    if (isRichHtml(html) && stripHtml(html).length > 0) {
+      onFieldChange(path, html);
+    } else {
+      const normalized = multiline
+        ? text.replace(/\n{3,}/g, "\n\n")
+        : text.replace(/\n+/g, " ").trim();
+      onFieldChange(path, normalized);
+    }
+    setEditing(false);
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (ref.current) writeValue(ref.current, value);
+      setEditing(false);
+      return;
+    }
+    if (!multiline && e.key === "Enter") {
+      e.preventDefault();
+      commit();
+    }
+  };
 
   if (!editable) {
+    if (isRichHtml(value)) {
+      return (
+        <Tag
+          className={`${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
+          style={style}
+          dangerouslySetInnerHTML={{ __html: value }}
+        />
+      );
+    }
     return (
       <Tag
         className={`${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
@@ -56,44 +124,14 @@ export function EditableText({
     );
   }
 
-  const commit = () => {
-    const next = (ref.current?.innerText ?? "").replace(/\u00a0/g, " ").trimEnd();
-    // Keep intentional blank lines inside multiline blocks
-    const normalized = multiline
-      ? (ref.current?.innerText ?? "").replace(/\u00a0/g, " ").replace(/\n{3,}/g, "\n\n")
-      : next.replace(/\n+/g, " ").trim();
-    onFieldChange(path, normalized);
-    setEditing(false);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      if (ref.current) ref.current.innerText = value;
-      setEditing(false);
-      return;
-    }
-    if (!multiline && e.key === "Enter") {
-      e.preventDefault();
-      // Move remainder of line to next logical line by inserting a newline into stored value
-      // For single-line fields, Enter finishes editing.
-      commit();
-      return;
-    }
-    if (multiline && e.key === "Enter" && !e.shiftKey) {
-      // Allow Enter to create a new line inside bullets/summary
-      // (default contentEditable behavior)
-    }
-  };
-
   return (
     <Tag
       ref={ref as never}
       className={`cv-editable outline-none transition ${
         editing
           ? "rounded-sm ring-2 ring-[var(--accent)]/35 bg-[var(--accent-soft)]/40"
-          : "hover:rounded-sm hover:ring-1 hover:ring-[var(--accent)]/25 cursor-text"
-      } ${!value ? "opacity-50" : ""} ${className}`}
+          : "cursor-text hover:rounded-sm hover:ring-1 hover:ring-[var(--accent)]/25"
+      } ${!value ? "opacity-50" : ""} ${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
       style={style}
       contentEditable={editing}
       suppressContentEditableWarning
@@ -104,7 +142,9 @@ export function EditableText({
         if (!editing) {
           setEditing(true);
           requestAnimationFrame(() => {
-            if (ref.current && !value) ref.current.innerText = "";
+            if (!ref.current) return;
+            writeValue(ref.current, value);
+            if (!value) ref.current.textContent = "";
           });
         }
       }}
@@ -113,8 +153,6 @@ export function EditableText({
       role="textbox"
       aria-label={placeholder}
       aria-multiline={multiline}
-    >
-      {value ? value : editing ? "" : placeholder}
-    </Tag>
+    />
   );
 }

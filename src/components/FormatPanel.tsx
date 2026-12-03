@@ -1,6 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  applyFontFamilyToSelection,
+  applyFontSizeToSelection,
+  applyStyleToSelection,
+  applyWeightToSelection,
+  hasPreviewSelection,
+} from "@/lib/selection-format";
 import {
   CV_FONTS,
   CvTypography,
@@ -22,15 +29,32 @@ export function FormatPanel({
   previewEditable,
   onTogglePreviewEdit,
 }: Props) {
+  const [hasSelection, setHasSelection] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
   const font = getCvFont(value.fontId);
 
+  useEffect(() => {
+    const sync = () => setHasSelection(hasPreviewSelection());
+    document.addEventListener("selectionchange", sync);
+    return () => document.removeEventListener("selectionchange", sync);
+  }, []);
+
+  const requireSelection = (action: () => boolean, label: string) => {
+    const ok = action();
+    if (!ok) {
+      setHint(`Highlight text in the preview first, then apply ${label}.`);
+      return;
+    }
+    setHint(`Applied ${label} to the selected text.`);
+  };
+
   return (
-    <aside className="w-full shrink-0 rounded-xl border border-[var(--line)] bg-white/90 p-3 shadow-sm lg:w-[200px]">
+    <aside className="w-full shrink-0 rounded-xl border border-[var(--line)] bg-white/90 p-3 shadow-sm lg:w-[210px]">
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
         Format
       </p>
 
-      <label className="mb-4 flex cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-2">
+      <label className="mb-3 flex cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-2">
         <span className="text-xs font-semibold text-[var(--ink)]">Edit preview</span>
         <input
           type="checkbox"
@@ -39,28 +63,29 @@ export function FormatPanel({
           className="h-4 w-4 accent-[var(--accent)]"
         />
       </label>
+
       <p className="mb-4 text-[10px] leading-snug text-[var(--muted)]">
-        When on, click any line in the preview to edit. Press Enter in bullets/summary
-        to move text to the next line.
+        Highlight text in the CV, then use the controls below. Only the selection
+        changes — not the whole page.
       </p>
 
-      <FieldLabel>Font type</FieldLabel>
+      <FieldLabel>Default page font</FieldLabel>
       <select
-        className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs text-[var(--ink)]"
+        className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
         value={value.fontId}
         onChange={(e) => onChange({ ...value, fontId: e.target.value })}
         style={{ fontFamily: font.family }}
       >
         {CV_FONTS.map((f) => (
           <option key={f.id} value={f.id}>
-            {f.name} ({f.category})
+            {f.name}
           </option>
         ))}
       </select>
 
-      <FieldLabel>Font size</FieldLabel>
+      <FieldLabel>Default page size</FieldLabel>
       <select
-        className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
+        className="mb-4 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
         value={value.fontSizePt}
         onChange={(e) =>
           onChange({ ...value, fontSizePt: Number(e.target.value) })
@@ -73,18 +98,63 @@ export function FormatPanel({
         ))}
       </select>
 
-      <FieldLabel>Body weight</FieldLabel>
+      <div className="mb-2 rounded-md border border-dashed border-[var(--line)] px-2 py-1.5 text-[10px] text-[var(--muted)]">
+        {hasSelection
+          ? "Selection ready — apply formatting."
+          : "No text selected in preview."}
+      </div>
+
+      <FieldLabel>Selection font</FieldLabel>
+      <select
+        className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs disabled:opacity-50"
+        defaultValue=""
+        disabled={!previewEditable}
+        onMouseDown={(e) => e.preventDefault()}
+        onChange={(e) => {
+          const id = e.target.value;
+          if (!id) return;
+          requireSelection(() => applyFontFamilyToSelection(id), "font");
+          e.target.value = "";
+        }}
+      >
+        <option value="">Apply font to selection…</option>
+        {CV_FONTS.map((f) => (
+          <option key={f.id} value={f.id}>
+            {f.name}
+          </option>
+        ))}
+      </select>
+
+      <FieldLabel>Selection size</FieldLabel>
+      <div className="mb-3 grid grid-cols-4 gap-1">
+        {FONT_SIZE_OPTIONS.map((size) => (
+          <button
+            key={size}
+            type="button"
+            disabled={!previewEditable}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() =>
+              requireSelection(() => applyFontSizeToSelection(size), `${size}pt`)
+            }
+            className="rounded-md border border-[var(--line)] bg-white px-1 py-1.5 text-[10px] font-semibold text-[var(--ink)] disabled:opacity-50"
+          >
+            {size}
+          </button>
+        ))}
+      </div>
+
+      <FieldLabel>Selection weight</FieldLabel>
       <div className="mb-3 grid grid-cols-2 gap-1.5">
         {WEIGHT_OPTIONS.map((w) => (
           <button
             key={w.id}
             type="button"
-            onClick={() => onChange({ ...value, fontWeight: w.id })}
-            className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold ${
-              value.fontWeight === w.id
-                ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                : "border-[var(--line)] bg-white text-[var(--ink)]"
-            }`}
+            disabled={!previewEditable}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() =>
+              requireSelection(() => applyWeightToSelection(w.id), w.label)
+            }
+            className="rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-[11px] font-semibold text-[var(--ink)] disabled:opacity-50"
             style={{ fontWeight: w.id === "normal" ? 400 : Number(w.id) }}
           >
             {w.label}
@@ -92,62 +162,37 @@ export function FormatPanel({
         ))}
       </div>
 
-      <FieldLabel>Heading weight</FieldLabel>
-      <div className="mb-3 grid grid-cols-2 gap-1.5">
-        {WEIGHT_OPTIONS.map((w) => (
-          <button
-            key={w.id}
-            type="button"
-            onClick={() => onChange({ ...value, headingWeight: w.id })}
-            className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold ${
-              value.headingWeight === w.id
-                ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                : "border-[var(--line)] bg-white text-[var(--ink)]"
-            }`}
-            style={{ fontWeight: w.id === "normal" ? 400 : Number(w.id) }}
-          >
-            {w.label}
-          </button>
-        ))}
-      </div>
-
-      <FieldLabel>Font style</FieldLabel>
-      <div className="mb-1 grid grid-cols-2 gap-1.5">
+      <FieldLabel>Selection style</FieldLabel>
+      <div className="mb-2 grid grid-cols-2 gap-1.5">
         <button
           type="button"
-          onClick={() => onChange({ ...value, fontStyle: "normal" })}
-          className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold ${
-            value.fontStyle === "normal"
-              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-              : "border-[var(--line)] bg-white text-[var(--ink)]"
-          }`}
+          disabled={!previewEditable}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() =>
+            requireSelection(() => applyStyleToSelection("normal"), "normal")
+          }
+          className="rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-[11px] font-semibold disabled:opacity-50"
         >
           Normal
         </button>
         <button
           type="button"
-          onClick={() => onChange({ ...value, fontStyle: "italic" })}
-          className={`rounded-md border px-2 py-1.5 text-[11px] font-semibold italic ${
-            value.fontStyle === "italic"
-              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-              : "border-[var(--line)] bg-white text-[var(--ink)]"
-          }`}
+          disabled={!previewEditable}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() =>
+            requireSelection(() => applyStyleToSelection("italic"), "italic")
+          }
+          className="rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-[11px] font-semibold italic disabled:opacity-50"
         >
           Italic
         </button>
       </div>
 
-      <div
-        className="mt-4 rounded-md border border-[var(--line)] bg-[var(--panel)] p-2 text-[11px] leading-snug text-[var(--ink)]"
-        style={{
-          fontFamily: font.family,
-          fontWeight: value.fontWeight === "normal" ? 400 : Number(value.fontWeight),
-          fontStyle: value.fontStyle,
-          fontSize: `${value.fontSizePt}pt`,
-        }}
-      >
-        Aa — {font.name} preview sample for your CV body text.
-      </div>
+      {hint ? (
+        <p className="mt-2 text-[10px] font-medium text-[var(--accent)]" role="status">
+          {hint}
+        </p>
+      ) : null}
     </aside>
   );
 }

@@ -14,7 +14,6 @@ import {
   SkillsTable,
   SoftTitle,
   SummaryBlock,
-  weightCss,
 } from "@/components/cv-blocks";
 import { CvData, hasContent } from "@/lib/cv-types";
 import { CvTemplate, getTemplate } from "@/lib/templates";
@@ -57,19 +56,13 @@ export function CvPreview({
         style={{
           fontFamily: font.family,
           fontSize: `${typography.fontSizePt}pt`,
-          fontWeight: weightCss(typography.fontWeight),
-          fontStyle: typography.fontStyle,
+          fontWeight: 400,
+          fontStyle: "normal",
           backgroundColor: pageColor,
           color: template.ink,
         }}
         data-template={template.id}
       >
-        <style>{`
-          #cv-preview .cv-heading {
-            font-weight: ${weightCss(typography.headingWeight)};
-            font-style: normal;
-          }
-        `}</style>
         {view.isEmpty ? (
           <EmptyState template={template} />
         ) : (
