@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 
@@ -22,7 +23,10 @@ type Props = {
   maxHeight?: string;
 };
 
-/** Renders an A4 sheet scaled to fit, with bottom pagination when content spans pages. */
+/**
+ * Renders an A4 sheet scaled to fit, with bottom pagination when content spans pages.
+ * Uses CSS zoom (not transform) so native text selection / highlights stay aligned while editing.
+ */
 export function A4Stage({
   children,
   className = "",
@@ -105,6 +109,12 @@ export function A4Stage({
     setPage(Math.max(0, Math.min(pageCount - 1, next)));
   };
 
+  const frameStyle = {
+    width: A4_WIDTH_PX,
+    height: A4_HEIGHT_PX,
+    zoom: scale,
+  } as CSSProperties;
+
   return (
     <div
       ref={outerRef}
@@ -114,31 +124,18 @@ export function A4Stage({
       <div className="min-h-0 flex-1 overflow-auto">
         <div className="flex justify-center p-4 pb-2">
           <div
-            className="relative"
-            style={{
-              width: A4_WIDTH_PX * scale,
-              height: A4_HEIGHT_PX * scale,
-            }}
+            className="relative overflow-hidden rounded-sm bg-white shadow-[0_12px_40px_rgba(15,40,70,0.16)]"
+            style={frameStyle}
           >
             <div
-              className="a4-frame absolute left-0 top-0 overflow-hidden rounded-sm bg-white shadow-[0_12px_40px_rgba(15,40,70,0.16)]"
+              ref={contentRef}
+              className="a4-frame w-full [&>#cv-preview]:max-w-none [&>#cv-preview]:w-full"
               style={{
-                width: A4_WIDTH_PX,
-                height: A4_HEIGHT_PX,
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
+                marginTop: -page * A4_HEIGHT_PX,
+                transition: "margin-top 180ms ease",
               }}
             >
-              <div
-                ref={contentRef}
-                className="w-full [&>#cv-preview]:max-w-none [&>#cv-preview]:w-full"
-                style={{
-                  transform: `translateY(-${page * A4_HEIGHT_PX}px)`,
-                  transition: "transform 180ms ease",
-                }}
-              >
-                {children}
-              </div>
+              {children}
             </div>
           </div>
         </div>

@@ -116,7 +116,8 @@ export function EditableText({
     }
   };
 
-  const spaceClass = "whitespace-pre-wrap";
+  // Keep intentional spaces visible without CSS transforms fighting the caret/highlight.
+  const spaceClass = multiline ? "whitespace-pre-wrap" : "whitespace-pre";
 
   if (!editable) {
     if (isRichHtml(value)) {
@@ -140,8 +141,8 @@ export function EditableText({
       ref={ref as never}
       className={`cv-editable outline-none transition ${
         editing
-          ? "rounded-sm ring-2 ring-[var(--accent)]/35 bg-[var(--accent-soft)]/40"
-          : "cursor-text hover:rounded-sm hover:ring-1 hover:ring-[var(--accent)]/25"
+          ? "rounded-sm shadow-[inset_0_0_0_1px_rgba(15,76,129,0.45)] bg-[var(--accent-soft)]/25"
+          : "cursor-text hover:shadow-[inset_0_0_0_1px_rgba(15,76,129,0.2)]"
       } ${!value ? "opacity-50" : ""} ${spaceClass} ${className}`}
       style={style}
       contentEditable={editing}

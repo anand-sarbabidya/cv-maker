@@ -107,7 +107,7 @@ export function ContactFields({
       {bits.map((bit, i) => (
         <span
           key={bit.path}
-          className="inline-flex max-w-full items-center whitespace-nowrap"
+          className="inline-flex max-w-full items-baseline"
         >
           <EditableText
             path={bit.path}
@@ -119,7 +119,7 @@ export function ContactFields({
           {i < bits.length - 1 ? (
             <span
               aria-hidden
-              className="ml-2 mr-2 inline-block shrink-0 opacity-45"
+              className="ml-2 mr-2 inline-block shrink-0 select-none opacity-45"
             >
               {separator.trim() || "|"}
             </span>
