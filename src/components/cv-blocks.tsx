@@ -2,9 +2,12 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { EditableText } from "@/components/EditableText";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import {
   CvData,
   DEFAULT_SECTION_TITLES,
+  PhotoAlign,
+  PhotoFrame,
   ReferenceItem,
   hasContent,
 } from "@/lib/cv-types";
@@ -631,6 +634,12 @@ export function SummaryBlock({
   );
 }
 
+type HeaderPhoto = {
+  photoUrl?: string;
+  photoAlign?: PhotoAlign;
+  photoFrame?: PhotoFrame;
+};
+
 export function ProfileHeader({
   template,
   data,
@@ -648,7 +657,7 @@ export function ProfileHeader({
     linkedin: string;
     github: string;
     portfolio: string;
-  };
+  } & HeaderPhoto;
   view: CvView;
   typography?: CvTypography;
   variant?: "classic" | "minimal" | "centered" | "executive" | "compact" | "band" | "sidebar";
@@ -669,9 +678,40 @@ export function ProfileHeader({
     />
   );
 
+  const photoUrl = data.photoUrl || "";
+  const photoAlign: PhotoAlign = data.photoAlign === "right" ? "right" : "left";
+  const photoFrame: PhotoFrame = data.photoFrame || "circle";
+  const showPhoto = Boolean(photoUrl);
+
+  const photo = showPhoto ? (
+    <ProfilePhoto
+      url={photoUrl}
+      frame={photoFrame}
+      sizePt={variant === "sidebar" ? 64 : variant === "compact" ? 56 : 78}
+      accent={template.accent}
+    />
+  ) : null;
+
+  const withPhotoRow = (body: ReactNode, opts?: { centered?: boolean }) => {
+    if (!photo) return body;
+    return (
+      <div
+        className={`flex items-start gap-4 ${
+          photoAlign === "right" ? "flex-row-reverse" : "flex-row"
+        } ${opts?.centered ? "justify-center" : ""}`}
+      >
+        {photo}
+        <div className={`min-w-0 flex-1 ${opts?.centered ? "text-center" : ""}`}>
+          {body}
+        </div>
+      </div>
+    );
+  };
+
   if (variant === "sidebar") {
     return (
       <>
+        {photo ? <div className="mb-3">{photo}</div> : null}
         <h1
           className="cv-heading mb-1 text-[16pt] leading-tight"
           style={{
@@ -689,7 +729,7 @@ export function ProfileHeader({
   }
 
   if (variant === "band") {
-    return (
+    return withPhotoRow(
       <>
         <h1
           className="cv-heading mb-1 text-[26pt] leading-none"
@@ -708,7 +748,7 @@ export function ProfileHeader({
           className="text-[9.5pt] opacity-90"
           separator="|"
         />
-      </>
+      </>,
     );
   }
 
@@ -725,7 +765,7 @@ export function ProfileHeader({
     <header
       className={
         variant === "centered"
-          ? "mb-4 text-center"
+          ? "mb-4"
           : variant === "minimal"
             ? "mb-5 border-b pb-4"
             : variant === "compact"
@@ -738,40 +778,45 @@ export function ProfileHeader({
           : undefined
       }
     >
-      <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
-        {name}
-      </h1>
-      {variant === "executive" ? (
-        <div className="mb-3 h-1 w-24" style={{ backgroundColor: template.accent }} />
-      ) : null}
-      <p
-        className={
-          variant === "executive"
-            ? "mb-1 text-[12pt] font-medium tracking-wide"
-            : variant === "compact"
-              ? "mb-1 text-[10pt] font-semibold"
-              : "mb-1 text-[11pt] font-medium"
-        }
-        style={{
-          color: variant === "centered" ? template.accent : template.muted,
-        }}
-      >
-        {headline}
-      </p>
-      {variant === "centered" ? (
-        <div
-          className="mx-auto mb-2 h-0.5 w-16"
-          style={{ backgroundColor: template.rule }}
-        />
-      ) : null}
-      <ContactFields
-        data={data}
-        template={template}
-        className={variant === "compact" ? "mt-1 text-[8.5pt]" : "text-[9.5pt]"}
-        style={{ color: template.muted }}
-        separator="|"
-        align={variant === "centered" ? "center" : "start"}
-      />
+      {withPhotoRow(
+        <>
+          <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
+            {name}
+          </h1>
+          {variant === "executive" ? (
+            <div className="mb-3 h-1 w-24" style={{ backgroundColor: template.accent }} />
+          ) : null}
+          <p
+            className={
+              variant === "executive"
+                ? "mb-1 text-[12pt] font-medium tracking-wide"
+                : variant === "compact"
+                  ? "mb-1 text-[10pt] font-semibold"
+                  : "mb-1 text-[11pt] font-medium"
+            }
+            style={{
+              color: variant === "centered" ? template.accent : template.muted,
+            }}
+          >
+            {headline}
+          </p>
+          {variant === "centered" ? (
+            <div
+              className="mx-auto mb-2 h-0.5 w-16"
+              style={{ backgroundColor: template.rule }}
+            />
+          ) : null}
+          <ContactFields
+            data={data}
+            template={template}
+            className={variant === "compact" ? "mt-1 text-[8.5pt]" : "text-[9.5pt]"}
+            style={{ color: template.muted }}
+            separator="|"
+            align={variant === "centered" ? "center" : "start"}
+          />
+        </>,
+        { centered: variant === "centered" },
+      )}
     </header>
   );
 }

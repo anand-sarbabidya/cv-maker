@@ -16,6 +16,7 @@ import {
   SoftTitle,
   SummaryBlock,
 } from "@/components/cv-blocks";
+import { ProfilePhoto } from "@/components/ProfilePhoto";
 import {
   CvData,
   getSectionTitle,
@@ -424,20 +425,13 @@ function AccentBarLayout({
     <div className="flex min-h-[297mm]">
       <div className="w-2 shrink-0" style={{ backgroundColor: template.accent }} />
       <div className="min-w-0 flex-1 px-[13mm] py-[14mm]">
-        <header className="mb-4">
-          <h1 className="cv-heading mb-1 text-[24pt] leading-none" style={NameStyle(template, typography)}>
-            <EditableText path="fullName" value={data.fullName} placeholder="Your Name" />
-          </h1>
-          <p className="mb-1 text-[11pt] font-semibold" style={{ color: template.accent }}>
-            <EditableText path="headline" value={data.headline} placeholder="Headline" />
-          </p>
-          <ContactFields
-            data={data}
-            template={template}
-            className="text-[9.5pt]"
-            style={{ color: template.muted }}
-          />
-        </header>
+        <ProfileHeader
+          template={template}
+          data={data}
+          view={view}
+          typography={typography}
+          variant="classic"
+        />
         <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
         <SkillsTable template={template} view={view} title={sectionTitles(data).skills} />
         <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
@@ -467,13 +461,27 @@ function TimelineLayout({
         className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b-2 pb-3"
         style={{ borderColor: template.accent }}
       >
-        <div>
-          <h1 className="cv-heading mb-1 text-[24pt] leading-none" style={NameStyle(template, typography)}>
-            <EditableText path="fullName" value={data.fullName} placeholder="Your Name" />
-          </h1>
-          <p className="text-[11pt]" style={{ color: template.muted }}>
-            <EditableText path="headline" value={data.headline} placeholder="Headline" />
-          </p>
+        <div
+          className={`flex min-w-0 flex-1 items-start gap-3 ${
+            data.photoAlign === "right" ? "flex-row-reverse" : "flex-row"
+          }`}
+        >
+          {hasContent(data.photoUrl) ? (
+            <ProfilePhoto
+              url={data.photoUrl}
+              frame={data.photoFrame || "circle"}
+              sizePt={64}
+              accent={template.accent}
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <h1 className="cv-heading mb-1 text-[24pt] leading-none" style={NameStyle(template, typography)}>
+              <EditableText path="fullName" value={data.fullName} placeholder="Your Name" />
+            </h1>
+            <p className="text-[11pt]" style={{ color: template.muted }}>
+              <EditableText path="headline" value={data.headline} placeholder="Headline" />
+            </p>
+          </div>
         </div>
         <ContactFields
           data={data}

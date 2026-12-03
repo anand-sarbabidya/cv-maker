@@ -4,6 +4,7 @@ import {
   RemoveButton,
   SectionCard,
 } from "@/components/Field";
+import { PhotoField } from "@/components/PhotoField";
 import {
   CvData,
   DEFAULT_SECTION_OPEN,
@@ -96,6 +97,19 @@ export function CvForm({ data, onChange }: Props) {
             placeholder={placeholders.portfolio}
           />
         </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Photo"
+        defaultOpen={false}
+        hint="Optional. Shown in the A4 preview with your chosen side and frame."
+      >
+        <PhotoField
+          photoUrl={data.photoUrl}
+          photoAlign={data.photoAlign}
+          photoFrame={data.photoFrame}
+          onChange={(next) => onChange({ ...data, ...next })}
+        />
       </SectionCard>
 
       <SectionCard

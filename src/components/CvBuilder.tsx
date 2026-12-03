@@ -76,6 +76,9 @@ function CvBuilderInner() {
             parsed.references && parsed.references.length > 0
               ? parsed.references
               : defaultCvData.references,
+          photoUrl: parsed.photoUrl ?? "",
+          photoAlign: parsed.photoAlign === "right" ? "right" : "left",
+          photoFrame: parsed.photoFrame ?? "circle",
           sectionTitles: {
             ...DEFAULT_SECTION_TITLES,
             ...(parsed.sectionTitles ?? {}),

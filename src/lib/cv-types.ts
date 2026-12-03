@@ -100,6 +100,27 @@ export type ReferenceItem = {
   contact: string;
 };
 
+export type PhotoAlign = "left" | "right";
+export type PhotoFrame =
+  | "circle"
+  | "square"
+  | "rounded"
+  | "rectangle"
+  | "oval";
+
+export const PHOTO_ALIGN_OPTIONS: { id: PhotoAlign; label: string }[] = [
+  { id: "left", label: "Left" },
+  { id: "right", label: "Right" },
+];
+
+export const PHOTO_FRAME_OPTIONS: { id: PhotoFrame; label: string }[] = [
+  { id: "circle", label: "Circular" },
+  { id: "square", label: "Square" },
+  { id: "rounded", label: "Rounded" },
+  { id: "rectangle", label: "Rectangular" },
+  { id: "oval", label: "Oval" },
+];
+
 export type CvData = {
   fullName: string;
   headline: string;
@@ -132,6 +153,10 @@ export type CvData = {
   leadership: string;
   patents: string;
   volunteer: string;
+  /** Optional profile photo as a compressed data URL */
+  photoUrl: string;
+  photoAlign: PhotoAlign;
+  photoFrame: PhotoFrame;
   /** Custom form / CV section headings */
   sectionTitles: Record<SectionKey, string>;
 };
@@ -213,6 +238,9 @@ export const defaultCvData: CvData = {
   leadership: "",
   patents: "",
   volunteer: "",
+  photoUrl: "",
+  photoAlign: "left",
+  photoFrame: "circle",
   sectionTitles: { ...DEFAULT_SECTION_TITLES },
 };
 
