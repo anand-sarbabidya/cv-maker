@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  REFINE_ANGLES,
   RefineKind,
   buildRefinePrompt,
   localRefine,
@@ -11,9 +12,19 @@ export const runtime = "nodejs";
 type Body = {
   text?: string;
   kind?: RefineKind;
+  /** Rotate rewrite style; used heavily on Refresh. */
+  angleIndex?: number;
+  /** Prior suggestions the model should avoid repeating. */
+  avoid?: string[];
+  refresh?: boolean;
 };
 
-async function refineWithGroq(prompt: string, apiKey: string) {
+async function refineWithGroq(
+  prompt: string,
+  apiKey: string,
+  temperature: number,
+  seed: number,
+) {
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -22,13 +33,15 @@ async function refineWithGroq(prompt: string, apiKey: string) {
     },
     body: JSON.stringify({
       model: "llama-3.1-8b-instant",
-      temperature: 0.3,
+      temperature,
+      top_p: 0.95,
+      seed,
       max_tokens: 500,
       messages: [
         {
           role: "system",
           content:
-            "You are a tech CV writing assistant. Return only the improved text.",
+            "You are a tech CV writing assistant. Return only the improved text. When asked for a different variation, change wording and structure meaningfully while keeping facts.",
         },
         { role: "user", content: prompt },
       ],
@@ -47,18 +60,24 @@ async function refineWithGroq(prompt: string, apiKey: string) {
   return content;
 }
 
-async function refineWithPollinations(prompt: string) {
+async function refineWithPollinations(
+  prompt: string,
+  temperature: number,
+  seed: number,
+) {
   const res = await fetch("https://text.pollinations.ai/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       model: "openai",
       private: true,
+      temperature,
+      seed,
       messages: [
         {
           role: "system",
           content:
-            "You are a tech CV writing assistant. Return only the improved text.",
+            "You are a tech CV writing assistant. Return only the improved text. When asked for a different variation, change wording and structure meaningfully while keeping facts.",
         },
         { role: "user", content: prompt },
       ],
@@ -74,14 +93,35 @@ async function refineWithPollinations(prompt: string) {
   return text;
 }
 
-function sanitizeSuggestion(raw: string, original: string) {
+function normalizeComparable(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function sanitizeSuggestion(
+  raw: string,
+  original: string,
+  avoid: string[] = [],
+) {
   let next = raw.trim();
   next = next.replace(/^```[\w]*\n?|\n?```$/g, "").trim();
   next = next.replace(/^["']|["']$/g, "").trim();
-  if (!next || next.toLowerCase() === original.trim().toLowerCase()) {
-    return null;
-  }
+  if (!next) return null;
+
+  const nextKey = normalizeComparable(next);
+  if (nextKey === normalizeComparable(original)) return null;
+  if (avoid.some((item) => normalizeComparable(item) === nextKey)) return null;
   return next;
+}
+
+function resolveAngleIndex(body: Body) {
+  if (typeof body.angleIndex === "number" && Number.isFinite(body.angleIndex)) {
+    return Math.abs(Math.trunc(body.angleIndex)) % REFINE_ANGLES.length;
+  }
+  return Math.floor(Math.random() * REFINE_ANGLES.length);
 }
 
 export async function POST(request: Request) {
@@ -94,16 +134,24 @@ export async function POST(request: Request) {
 
   const text = typeof body.text === "string" ? body.text : "";
   const kind = (body.kind ?? "generic") as RefineKind;
+  const avoid = Array.isArray(body.avoid)
+    ? body.avoid.filter((item): item is string => typeof item === "string")
+    : [];
+  const angleIndex = resolveAngleIndex(body);
+  const refresh = Boolean(body.refresh);
+  const temperature = refresh ? 0.95 : 0.75;
+  const seed = Date.now() % 1_000_000_000;
 
   if (!shouldRefineField(kind, text)) {
     return NextResponse.json({
       suggestion: null,
       provider: "none",
       reason: "skipped",
+      angleIndex,
     });
   }
 
-  const prompt = buildRefinePrompt(kind, text);
+  const prompt = buildRefinePrompt(kind, text, { angleIndex, avoid });
   const groqKey = process.env.GROQ_API_KEY?.trim();
 
   try {
@@ -111,25 +159,58 @@ export async function POST(request: Request) {
     let provider: "groq" | "pollinations";
 
     if (groqKey) {
-      suggestion = await refineWithGroq(prompt, groqKey);
+      suggestion = await refineWithGroq(prompt, groqKey, temperature, seed);
       provider = "groq";
     } else {
-      suggestion = await refineWithPollinations(prompt);
+      suggestion = await refineWithPollinations(prompt, temperature, seed);
       provider = "pollinations";
     }
 
-    const cleaned = sanitizeSuggestion(suggestion, text);
+    let cleaned = sanitizeSuggestion(suggestion, text, avoid);
+
+    // One retry with a different angle if the model echoed a prior suggestion.
+    if (!cleaned && refresh) {
+      const retryAngle = (angleIndex + 1) % REFINE_ANGLES.length;
+      const retryPrompt = buildRefinePrompt(kind, text, {
+        angleIndex: retryAngle,
+        avoid,
+      });
+      const retrySeed = seed + 17;
+      suggestion = groqKey
+        ? await refineWithGroq(retryPrompt, groqKey, 1, retrySeed)
+        : await refineWithPollinations(retryPrompt, 1, retrySeed);
+      cleaned = sanitizeSuggestion(suggestion, text, avoid);
+      return NextResponse.json({
+        suggestion: cleaned,
+        provider,
+        angleIndex: retryAngle,
+      });
+    }
+
     return NextResponse.json({
       suggestion: cleaned,
       provider,
+      angleIndex,
     });
   } catch (error) {
     console.error("refine failed, using local fallback", error);
-    const fallback = sanitizeSuggestion(localRefine(kind, text), text);
+    let fallback = sanitizeSuggestion(
+      localRefine(kind, text, angleIndex),
+      text,
+      avoid,
+    );
+    if (!fallback) {
+      fallback = sanitizeSuggestion(
+        localRefine(kind, text, angleIndex + 1),
+        text,
+        avoid,
+      );
+    }
     return NextResponse.json({
       suggestion: fallback,
       provider: "local",
       degraded: true,
+      angleIndex,
     });
   }
 }

@@ -42,6 +42,9 @@ export function Field({
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState<SuggestionState>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [angleIndex, setAngleIndex] = useState(0);
+  const previousSuggestions = useRef<string[]>([]);
+  const sourceTextRef = useRef("");
   const requestSeq = useRef(0);
 
   // Keep locked display in sync when parent value changes externally (accept suggestion, clear form)
@@ -63,7 +66,10 @@ export function Field({
   const canRefine = Boolean(refineKind);
   const currentText = editing ? draft : plainValue;
 
-  const requestRefine = async (text: string) => {
+  const requestRefine = async (
+    text: string,
+    options?: { refresh?: boolean; nextAngle?: number },
+  ) => {
     if (!refineKind) {
       setStatus("AI refine is not available for this field.");
       return;
@@ -74,31 +80,57 @@ export function Field({
       return;
     }
 
+    const refresh = Boolean(options?.refresh);
+    const nextAngle = options?.nextAngle ?? 0;
+    const avoid = refresh ? previousSuggestions.current.slice(-4) : [];
+
     const seq = ++requestSeq.current;
     setBusy(true);
-    setStatus("Refining with AI…");
-    setSuggestion(null);
+    setStatus(refresh ? "Refreshing suggestion…" : "Refining with AI…");
+    if (!refresh) setSuggestion(null);
 
     try {
       const res = await fetch("/api/refine", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, kind: refineKind }),
+        body: JSON.stringify({
+          text,
+          kind: refineKind,
+          angleIndex: nextAngle,
+          avoid,
+          refresh,
+        }),
       });
       if (!res.ok) throw new Error("Refine request failed");
       const data = (await res.json()) as {
         suggestion: string | null;
         provider?: string;
+        angleIndex?: number;
       };
       if (seq !== requestSeq.current) return;
+      if (typeof data.angleIndex === "number") setAngleIndex(data.angleIndex);
+      else setAngleIndex(nextAngle);
+
       if (data.suggestion) {
+        previousSuggestions.current = [
+          ...previousSuggestions.current.filter((item) => item !== data.suggestion),
+          data.suggestion,
+        ].slice(-6);
         setSuggestion({
           text: data.suggestion,
           provider: data.provider ?? "llm",
         });
-        setStatus("Suggestion ready — accept or dismiss.");
+        setStatus(
+          refresh
+            ? "New suggestion ready — accept, refresh again, or dismiss."
+            : "Suggestion ready — accept, refresh, or dismiss.",
+        );
       } else {
-        setStatus("No stronger rewrite found. Try editing the text first.");
+        setStatus(
+          refresh
+            ? "Could not find a different rewrite. Try editing the text, then refresh."
+            : "No stronger rewrite found. Try editing the text first.",
+        );
       }
     } catch {
       if (seq !== requestSeq.current) return;
@@ -114,15 +146,26 @@ export function Field({
     setEditing(false);
     setSuggestion(null);
     setStatus(null);
+    previousSuggestions.current = [];
   };
 
   const refineWithAi = async () => {
     const text = currentText.trim() ? currentText : value;
+    sourceTextRef.current = text;
+    previousSuggestions.current = [];
+    setAngleIndex(0);
     if (editing) {
       onChange(draft);
       setEditing(false);
     }
-    await requestRefine(text);
+    await requestRefine(text, { nextAngle: 0, refresh: false });
+  };
+
+  const refreshSuggestion = async () => {
+    const text = sourceTextRef.current || plainValue;
+    const nextAngle = (angleIndex + 1) % 6;
+    setAngleIndex(nextAngle);
+    await requestRefine(text, { refresh: true, nextAngle });
   };
 
   const startEditing = () => {
@@ -131,6 +174,7 @@ export function Field({
     setEditing(true);
     setSuggestion(null);
     setStatus(null);
+    previousSuggestions.current = [];
   };
 
   const resetField = () => {
@@ -140,6 +184,7 @@ export function Field({
     setSuggestion(null);
     setStatus(null);
     setBusy(false);
+    previousSuggestions.current = [];
     setEditing(!baseline.trim());
   };
 
@@ -150,12 +195,14 @@ export function Field({
     setBaseline(suggestion.text);
     setSuggestion(null);
     setStatus("Suggestion applied.");
+    previousSuggestions.current = [];
     setEditing(false);
   };
 
   const dismissSuggestion = () => {
     setSuggestion(null);
     setStatus(null);
+    previousSuggestions.current = [];
   };
 
   return (
@@ -229,7 +276,7 @@ export function Field({
 
       {hint ? <span className="block text-xs text-[var(--muted)]">{hint}</span> : null}
 
-      {busy ? (
+      {busy && !suggestion ? (
         <p className="text-xs font-medium text-[var(--accent)]" role="status">
           {status}
         </p>
@@ -237,24 +284,45 @@ export function Field({
 
       {suggestion ? (
         <div className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-3.5">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-            Suggested rewrite
-            <span className="ml-1 font-normal normal-case tracking-normal text-[var(--muted)]">
-              ({suggestion.provider})
-            </span>
-          </p>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+              Suggested rewrite
+              <span className="ml-1 font-normal normal-case tracking-normal text-[var(--muted)]">
+                ({suggestion.provider})
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={() => void refreshSuggestion()}
+              disabled={busy}
+              className="ui-btn-ghost disabled:opacity-50"
+            >
+              {busy ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
           <p className="whitespace-pre-wrap text-sm text-[var(--ink)]">
             {suggestion.text}
           </p>
+          {busy ? (
+            <p className="mt-2 text-xs font-medium text-[var(--accent)]" role="status">
+              {status}
+            </p>
+          ) : null}
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={acceptSuggestion}
-              className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+              disabled={busy}
+              className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)] disabled:opacity-50"
             >
               Accept
             </button>
-            <button type="button" onClick={dismissSuggestion} className="ui-btn-ghost">
+            <button
+              type="button"
+              onClick={dismissSuggestion}
+              disabled={busy}
+              className="ui-btn-ghost disabled:opacity-50"
+            >
               Dismiss
             </button>
           </div>
