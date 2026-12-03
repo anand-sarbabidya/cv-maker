@@ -252,6 +252,21 @@ export function applyColorToSelection(color: string) {
   return ok;
 }
 
+export type SelectionAlign = "left" | "center" | "right";
+
+export function applyAlignToSelection(align: SelectionAlign) {
+  // Block + full width so text-align affects the highlighted body run.
+  const ok = applyStylesToSelection({
+    display: "block",
+    width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+    textAlign: align,
+  });
+  if (ok) savePreviewSelection();
+  return ok;
+}
+
 export function readSelectionLineHeight(): number | null {
   const range = selectionInsidePreview();
   if (!range) return null;

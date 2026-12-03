@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import {
   SELECTION_COLORS,
+  applyAlignToSelection,
   applyColorToSelection,
   applyFontFamilyToSelection,
   applyStyleToSelection,
@@ -15,6 +16,7 @@ import {
   readSelectionLineHeight,
   readSelectionParagraphSpacing,
   savePreviewSelection,
+  type SelectionAlign,
 } from "@/lib/selection-format";
 import {
   CV_FONTS,
@@ -263,6 +265,37 @@ export function FormatPanel({
         >
           Italic
         </button>
+      </div>
+
+      <FieldLabel>Content alignment</FieldLabel>
+      <div className="mb-3 grid grid-cols-3 gap-1.5">
+        {(
+          [
+            { id: "left", label: "Left" },
+            { id: "center", label: "Center" },
+            { id: "right", label: "Right" },
+          ] as { id: SelectionAlign; label: string }[]
+        ).map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            disabled={!previewEditable}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              savePreviewSelection();
+            }}
+            onClick={() =>
+              requireSelection(
+                () => applyAlignToSelection(option.id),
+                option.label.toLowerCase(),
+              )
+            }
+            className="rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-[11px] font-semibold text-[var(--ink)] disabled:opacity-50"
+            style={{ textAlign: option.id }}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
 
       <FieldLabel>Selection color</FieldLabel>
