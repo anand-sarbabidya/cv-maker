@@ -112,6 +112,14 @@ body {
   box-shadow: none;
 }
 
+/* Format wraps (line/paragraph spacing) must span the full text column. */
+#cv-preview [data-edit-path] span[style*="display: block"],
+#cv-preview [data-edit-path] span[style*="display:block"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 @media print {
   body {
     background: white;

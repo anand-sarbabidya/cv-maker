@@ -394,10 +394,10 @@ export function SummaryBlock({
       <EditableText
         as="p"
         multiline
+        fillWidth
         path="summary"
         value={summary}
         placeholder="Professional summary"
-        className="whitespace-pre-wrap"
       />
     </section>
   );

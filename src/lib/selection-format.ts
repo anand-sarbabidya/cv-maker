@@ -312,6 +312,9 @@ export function nudgeLineHeightOnSelection(direction: 1 | -1): number | false {
   // acts as a minimum line-box height for plain inline spans.
   const ok = applyStylesToSelection({
     display: "block",
+    width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
     lineHeight: String(next),
   });
   if (ok) savePreviewSelection();
@@ -324,6 +327,9 @@ export function nudgeParagraphSpacingOnSelection(direction: 1 | -1): number | fa
   const next = nudgeStep(current, PARAGRAPH_SPACING_STEPS, direction);
   const ok = applyStylesToSelection({
     display: "block",
+    width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
     marginBottom: `${next}pt`,
   });
   if (ok) savePreviewSelection();

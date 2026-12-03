@@ -16,6 +16,11 @@ type Props = {
   className?: string;
   style?: CSSProperties;
   multiline?: boolean;
+  /**
+   * Body prose (e.g. summary): fill the row width and reflow soft line breaks.
+   * Keep false for bullets/lists that need preserved newlines.
+   */
+  fillWidth?: boolean;
   placeholder?: string;
   as?: "span" | "p" | "h1" | "h2" | "div";
 };
@@ -27,12 +32,25 @@ function encodeEdgeSpaces(value: string) {
     .replace(/ +$/u, (match) => "\u00a0".repeat(match.length));
 }
 
+/** Collapse soft wraps so paragraph text can use the full column width. */
+function reflowProse(value: string) {
+  return value
+    .replace(/\r\n/g, "\n")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/(?:div|p)>\s*<(?:div|p)[^>]*>/gi, " ")
+    .replace(/([^\n])\n(?!\n)/g, "$1 ")
+    .replace(/[ \t\u00a0]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function EditableText({
   path,
   value,
   className = "",
   style,
   multiline = false,
+  fillWidth = false,
   placeholder = "Click to edit",
   as = "span",
 }: Props) {
@@ -42,10 +60,17 @@ export function EditableText({
   const Tag = as;
 
   const writeValue = (el: HTMLElement, next: string, forceHtml = false) => {
-    if (forceHtml || isRichHtml(next)) {
-      el.innerHTML = next || "";
+    const source = fillWidth && next && !isRichHtml(next) ? reflowProse(next) : next;
+    if (forceHtml || isRichHtml(source)) {
+      let html = source || "";
+      if (fillWidth) {
+        html = html
+          .replace(/<br\s*\/?>/gi, " ")
+          .replace(/<\/(?:div|p)>\s*<(?:div|p)[^>]*>/gi, " ");
+      }
+      el.innerHTML = html;
     } else {
-      el.textContent = next || "";
+      el.textContent = source || "";
     }
   };
 
@@ -93,11 +118,18 @@ export function EditableText({
     }
 
     if (isRichHtml(html) && stripHtml(html).replace(/\u00a0/g, " ").trim().length > 0) {
-      onFieldChange(path, html);
+      const nextHtml = fillWidth
+        ? html
+            .replace(/<br\s*\/?>/gi, " ")
+            .replace(/<\/(?:div|p)>\s*<(?:div|p)[^>]*>/gi, " ")
+        : html;
+      onFieldChange(path, nextHtml);
     } else {
-      const normalized = multiline
-        ? encodeEdgeSpaces(text.replace(/\n{3,}/g, "\n\n"))
-        : encodeEdgeSpaces(text.replace(/\n+/g, " "));
+      const normalized = fillWidth
+        ? reflowProse(text)
+        : multiline
+          ? encodeEdgeSpaces(text.replace(/\n{3,}/g, "\n\n"))
+          : encodeEdgeSpaces(text.replace(/\n+/g, " "));
       onFieldChange(path, normalized);
     }
     setEditing(false);
@@ -116,22 +148,29 @@ export function EditableText({
     }
   };
 
-  // Keep intentional spaces visible without CSS transforms fighting the caret/highlight.
-  const spaceClass = multiline ? "whitespace-pre-wrap" : "whitespace-pre";
+  // Header fields keep whitespace-pre (spaced positioning). Body fillWidth reflows to full column.
+  const spaceClass = fillWidth
+    ? "block w-full max-w-none whitespace-normal"
+    : multiline
+      ? "block w-full whitespace-pre-wrap"
+      : "whitespace-pre";
+
+  const displayValue =
+    fillWidth && value && !isRichHtml(value) ? reflowProse(value) : value;
 
   if (!editable) {
-    if (isRichHtml(value)) {
+    if (isRichHtml(displayValue)) {
       return (
         <Tag
           className={`${spaceClass} ${className}`}
           style={style}
-          dangerouslySetInnerHTML={{ __html: value }}
+          dangerouslySetInnerHTML={{ __html: displayValue }}
         />
       );
     }
     return (
       <Tag className={`${spaceClass} ${className}`} style={style}>
-        {value || null}
+        {displayValue || null}
       </Tag>
     );
   }

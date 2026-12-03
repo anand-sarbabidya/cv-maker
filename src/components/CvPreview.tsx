@@ -211,10 +211,11 @@ function TemplateBody({
               <EditableText
                 as="p"
                 multiline
+                fillWidth
                 path="summary"
                 value={data.summary}
                 placeholder="Professional summary"
-                className="whitespace-pre-wrap text-[10pt] leading-relaxed"
+                className="text-[10pt] leading-relaxed"
               />
             </section>
           ) : null}
