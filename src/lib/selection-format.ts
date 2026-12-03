@@ -153,14 +153,31 @@ export function applyStyleToSelection(style: "normal" | "italic") {
 }
 
 export function readSelectionLineHeight(): number | null {
-  const el = selectionElement();
-  if (!el) return null;
+  const range = selectionInsidePreview();
+  if (!range) return null;
+
+  const existing = fullySelectedFormatSpan(range);
+  if (existing?.style.lineHeight) {
+    const styled = parseFloat(existing.style.lineHeight);
+    if (Number.isFinite(styled)) {
+      return nearestStep(styled, LINE_HEIGHT_STEPS);
+    }
+  }
+
+  const el =
+    existing ??
+    (range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+      ? (range.commonAncestorContainer as HTMLElement)
+      : range.commonAncestorContainer.parentElement);
+  if (!el) return 1.25;
+
   const computed = window.getComputedStyle(el);
   const fontSize = parseFloat(computed.fontSize);
   const lineHeight = parseFloat(computed.lineHeight);
   if (!Number.isFinite(fontSize) || fontSize <= 0 || !Number.isFinite(lineHeight)) {
     return 1.25;
   }
+  // Parent sheet uses a large leading; treat that as the starting point for nudging.
   return nearestStep(lineHeight / fontSize, LINE_HEIGHT_STEPS);
 }
 
@@ -191,7 +208,12 @@ export function nudgeLineHeightOnSelection(direction: 1 | -1): number | false {
   const current = readSelectionLineHeight();
   if (current == null) return false;
   const next = nudgeStep(current, LINE_HEIGHT_STEPS, direction);
-  const ok = applyStylesToSelection({ lineHeight: String(next) });
+  // Block display is required: #cv-preview sets leading on ancestors, which
+  // acts as a minimum line-box height for plain inline spans.
+  const ok = applyStylesToSelection({
+    display: "block",
+    lineHeight: String(next),
+  });
   return ok ? next : false;
 }
 
