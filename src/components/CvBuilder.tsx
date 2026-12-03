@@ -319,7 +319,9 @@ function CvBuilderInner() {
               <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
                 A4 preview
               </h2>
-              <span className="text-xs text-[var(--muted)]">Scaled to fit · 210 × 297 mm</span>
+              <span className="text-xs text-[var(--muted)]">
+                Scaled to fit · multipage · 210 × 297 mm
+              </span>
             </div>
             <div className="overflow-hidden rounded-xl border border-[var(--line)] shadow-sm">
               <A4Stage maxHeight="calc(100vh - 9rem)">{preview}</A4Stage>
@@ -412,7 +414,7 @@ function CvBuilderInner() {
                 <h2 className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink)]">
                   A4 preview
                 </h2>
-                <span className="text-xs text-[var(--muted)]">210 × 297 mm</span>
+                <span className="text-xs text-[var(--muted)]">Multipage · 210 × 297 mm</span>
               </div>
               <A4Stage>{preview}</A4Stage>
             </div>
