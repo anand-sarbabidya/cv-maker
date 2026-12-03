@@ -14,6 +14,7 @@ import {
   CvData,
   DEFAULT_PAGE_BORDER,
   DEFAULT_PAGE_COLOR,
+  DEFAULT_SECTION_TITLES,
   PAGE_BORDERS,
   PAGE_COLORS,
   PageBorderId,
@@ -68,7 +69,14 @@ function CvBuilderInner() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as CvData;
-        setData({ ...defaultCvData, ...parsed });
+        setData({
+          ...defaultCvData,
+          ...parsed,
+          sectionTitles: {
+            ...DEFAULT_SECTION_TITLES,
+            ...(parsed.sectionTitles ?? {}),
+          },
+        });
       }
       const savedColor = localStorage.getItem(COLOR_KEY);
       if (savedColor && PAGE_COLORS.some((c) => c.id === savedColor)) {

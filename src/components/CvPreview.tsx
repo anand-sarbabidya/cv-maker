@@ -17,6 +17,7 @@ import {
 } from "@/components/cv-blocks";
 import {
   CvData,
+  getSectionTitle,
   hasContent,
   pageBorderStyle,
 } from "@/lib/cv-types";
@@ -88,6 +89,19 @@ export function CvPreview({
   );
 }
 
+
+function sectionTitles(data: CvData) {
+  return {
+    contact: getSectionTitle(data, "contact"),
+    summary: getSectionTitle(data, "summary"),
+    skills: getSectionTitle(data, "skills"),
+    experience: getSectionTitle(data, "experience"),
+    projects: getSectionTitle(data, "projects"),
+    education: getSectionTitle(data, "education"),
+    certifications: getSectionTitle(data, "certifications"),
+  };
+}
+
 function EmptyState({ template }: { template: CvTemplate }) {
   return (
     <div className="flex min-h-[297mm] flex-col items-center justify-center px-[14mm] py-[14mm] text-center">
@@ -151,12 +165,12 @@ function TemplateBody({
             typography={typography}
             variant="centered"
           />
-          <SummaryBlock template={template} summary={data.summary} />
-          <SkillsTable template={template} view={view} />
-          <ExperienceBlock template={template} view={view} />
-          <ProjectsBlock template={template} view={view} />
-          <EducationBlock template={template} view={view} />
-          <CertsBlock template={template} certifications={data.certifications} />
+          <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+          <SkillsTable template={template} view={view} title={sectionTitles(data).skills} />
+          <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+          <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+          <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+          <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
         </div>
       );
     case "executive":
@@ -169,12 +183,12 @@ function TemplateBody({
             typography={typography}
             variant="executive"
           />
-          <SummaryBlock template={template} summary={data.summary} />
-          <SkillsTable template={template} view={view} />
-          <ExperienceBlock template={template} view={view} />
-          <ProjectsBlock template={template} view={view} />
-          <EducationBlock template={template} view={view} />
-          <CertsBlock template={template} certifications={data.certifications} />
+          <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+          <SkillsTable template={template} view={view} title={sectionTitles(data).skills} />
+          <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+          <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+          <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+          <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
         </div>
       );
     case "compact":
@@ -187,12 +201,12 @@ function TemplateBody({
             typography={typography}
             variant="compact"
           />
-          <SummaryBlock template={template} summary={data.summary} />
-          <SkillsTable template={template} view={view} />
-          <ExperienceBlock template={template} view={view} />
-          <ProjectsBlock template={template} view={view} />
-          <EducationBlock template={template} view={view} />
-          <CertsBlock template={template} certifications={data.certifications} />
+          <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+          <SkillsTable template={template} view={view} title={sectionTitles(data).skills} />
+          <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+          <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+          <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+          <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
         </div>
       );
     case "minimal":
@@ -219,11 +233,11 @@ function TemplateBody({
               />
             </section>
           ) : null}
-          <SkillsChips template={template} view={view} />
-          <ExperienceBlock template={template} view={view} />
-          <ProjectsBlock template={template} view={view} />
-          <EducationBlock template={template} view={view} />
-          <CertsBlock template={template} certifications={data.certifications} />
+          <SkillsChips template={template} view={view} title={sectionTitles(data).skills} />
+          <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+          <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+          <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+          <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
         </div>
       );
     case "classic":
@@ -237,12 +251,12 @@ function TemplateBody({
             typography={typography}
             variant="classic"
           />
-          <SummaryBlock template={template} summary={data.summary} />
-          <SkillsTable template={template} view={view} />
-          <ExperienceBlock template={template} view={view} />
-          <ProjectsBlock template={template} view={view} />
-          <EducationBlock template={template} view={view} />
-          <CertsBlock template={template} certifications={data.certifications} />
+          <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+          <SkillsTable template={template} view={view} title={sectionTitles(data).skills} />
+          <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+          <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+          <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+          <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
         </div>
       );
   }
@@ -276,7 +290,7 @@ function SidebarLayout({
         />
         <div className="mb-5">
           <p className="mb-2 text-[8.5pt] font-bold uppercase tracking-[0.12em] opacity-80">
-            Contact
+            {sectionTitles(data).contact}
           </p>
           <ul className="space-y-1.5 break-words">
             {(
@@ -300,7 +314,7 @@ function SidebarLayout({
         {view.skillsExist ? (
           <div className="mb-5">
             <p className="mb-2 text-[8.5pt] font-bold uppercase tracking-[0.12em] opacity-80">
-              Skills
+              {sectionTitles(data).skills}
             </p>
             <div className="space-y-2">
               {view.skillRows.map((row) => (
@@ -315,7 +329,7 @@ function SidebarLayout({
         {hasContent(data.certifications) ? (
           <div>
             <p className="mb-2 text-[8.5pt] font-bold uppercase tracking-[0.12em] opacity-80">
-              Certifications
+              {sectionTitles(data).certifications}
             </p>
             <EditableText
               as="div"
@@ -329,10 +343,10 @@ function SidebarLayout({
         ) : null}
       </aside>
       <main className="min-w-0 flex-1 px-5 py-6" style={{ backgroundColor: pageColor }}>
-        <SummaryBlock template={template} summary={data.summary} />
-        <ExperienceBlock template={template} view={view} />
-        <ProjectsBlock template={template} view={view} />
-        <EducationBlock template={template} view={view} />
+        <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+        <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+        <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+        <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
       </main>
     </div>
   );
@@ -364,12 +378,12 @@ function HeaderBandLayout({
         />
       </header>
       <div className="px-[14mm] py-5">
-        <SummaryBlock template={template} summary={data.summary} />
-        <SkillsChips template={template} view={view} />
-        <ExperienceBlock template={template} view={view} />
-        <ProjectsBlock template={template} view={view} />
-        <EducationBlock template={template} view={view} />
-        <CertsBlock template={template} certifications={data.certifications} />
+        <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+        <SkillsChips template={template} view={view} title={sectionTitles(data).skills} />
+        <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+        <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+        <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+        <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
       </div>
     </div>
   );
@@ -404,12 +418,12 @@ function AccentBarLayout({
             style={{ color: template.muted }}
           />
         </header>
-        <SummaryBlock template={template} summary={data.summary} />
-        <SkillsTable template={template} view={view} />
-        <ExperienceBlock template={template} view={view} />
-        <ProjectsBlock template={template} view={view} />
-        <EducationBlock template={template} view={view} />
-        <CertsBlock template={template} certifications={data.certifications} />
+        <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+        <SkillsTable template={template} view={view} title={sectionTitles(data).skills} />
+        <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
+        <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+        <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+        <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
       </div>
     </div>
   );
@@ -449,12 +463,12 @@ function TimelineLayout({
           separator="|"
         />
       </header>
-      <SummaryBlock template={template} summary={data.summary} />
-      <SkillsChips template={template} view={view} />
-      <ExperienceBlock template={template} view={view} timeline />
-      <ProjectsBlock template={template} view={view} />
-      <EducationBlock template={template} view={view} />
-      <CertsBlock template={template} certifications={data.certifications} />
+      <SummaryBlock template={template} summary={data.summary} title={sectionTitles(data).summary} />
+      <SkillsChips template={template} view={view} title={sectionTitles(data).skills} />
+      <ExperienceBlock template={template} view={view} timeline title={sectionTitles(data).experience} />
+      <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
+      <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+      <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
     </div>
   );
 }

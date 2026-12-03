@@ -282,19 +282,81 @@ export function Field({
 
 export function SectionCard({
   title,
+  onTitleChange,
   children,
   action,
 }: {
   title: string;
+  /** When set, category title gets Edit / Done like form fields */
+  onTitleChange?: (title: string) => void;
   children: ReactNode;
   action?: ReactNode;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(title);
+
+  useEffect(() => {
+    if (!editing) setDraft(title);
+  }, [title, editing]);
+
+  const finish = () => {
+    const next = draft.trim() || title;
+    setDraft(next);
+    onTitleChange?.(next);
+    setEditing(false);
+  };
+
   return (
     <section className="rounded-xl border border-[var(--line)] bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
-          {title}
-        </h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {editing && onTitleChange ? (
+            <input
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  finish();
+                }
+                if (e.key === "Escape") {
+                  setDraft(title);
+                  setEditing(false);
+                }
+              }}
+              className="min-w-0 flex-1 rounded-md border border-[var(--line)] bg-white px-2.5 py-1.5 font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)] outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+              aria-label="Section title"
+              autoFocus
+            />
+          ) : (
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
+              {title}
+            </h2>
+          )}
+          {onTitleChange ? (
+            editing ? (
+              <button
+                type="button"
+                onClick={finish}
+                className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+              >
+                Done
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(title);
+                  setEditing(true);
+                }}
+                className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
+              >
+                Edit
+              </button>
+            )
+          ) : null}
+        </div>
         {action}
       </div>
       <div className="space-y-4">{children}</div>

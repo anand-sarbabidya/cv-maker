@@ -6,9 +6,11 @@ import {
 } from "@/components/Field";
 import {
   CvData,
+  SectionKey,
   emptyEducation,
   emptyExperience,
   emptyProject,
+  getSectionTitle,
   placeholders,
 } from "@/lib/cv-types";
 
@@ -21,9 +23,15 @@ export function CvForm({ data, onChange }: Props) {
   const set = <K extends keyof CvData>(key: K, value: CvData[K]) =>
     onChange({ ...data, [key]: value });
 
+  const setSectionTitle = (key: SectionKey, title: string) =>
+    set("sectionTitles", { ...data.sectionTitles, [key]: title });
+
   return (
     <div className="space-y-4">
-      <SectionCard title="Contact">
+      <SectionCard
+        title={getSectionTitle(data, "contact")}
+        onTitleChange={(title) => setSectionTitle("contact", title)}
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label="Full name"
@@ -87,7 +95,10 @@ export function CvForm({ data, onChange }: Props) {
         </div>
       </SectionCard>
 
-      <SectionCard title="Summary">
+      <SectionCard
+        title={getSectionTitle(data, "summary")}
+        onTitleChange={(title) => setSectionTitle("summary", title)}
+      >
         <Field
           label="Professional summary"
           fieldKey="summary"
@@ -100,7 +111,10 @@ export function CvForm({ data, onChange }: Props) {
         />
       </SectionCard>
 
-      <SectionCard title="Skills">
+      <SectionCard
+        title={getSectionTitle(data, "skills")}
+        onTitleChange={(title) => setSectionTitle("skills", title)}
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label="Languages"
@@ -154,7 +168,8 @@ export function CvForm({ data, onChange }: Props) {
       </SectionCard>
 
       <SectionCard
-        title="Experience"
+        title={getSectionTitle(data, "experience")}
+        onTitleChange={(title) => setSectionTitle("experience", title)}
         action={
           <AddButton
             label="+ Add role"
@@ -277,7 +292,8 @@ export function CvForm({ data, onChange }: Props) {
       </SectionCard>
 
       <SectionCard
-        title="Projects"
+        title={getSectionTitle(data, "projects")}
+        onTitleChange={(title) => setSectionTitle("projects", title)}
         action={
           <AddButton
             label="+ Add project"
@@ -384,7 +400,8 @@ export function CvForm({ data, onChange }: Props) {
       </SectionCard>
 
       <SectionCard
-        title="Education"
+        title={getSectionTitle(data, "education")}
+        onTitleChange={(title) => setSectionTitle("education", title)}
         action={
           <AddButton
             label="+ Add education"
@@ -489,7 +506,10 @@ export function CvForm({ data, onChange }: Props) {
         ))}
       </SectionCard>
 
-      <SectionCard title="Certifications">
+      <SectionCard
+        title={getSectionTitle(data, "certifications")}
+        onTitleChange={(title) => setSectionTitle("certifications", title)}
+      >
         <Field
           label="Certifications & awards (one per line)"
           fieldKey="certifications"

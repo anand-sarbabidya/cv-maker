@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { EditableText } from "@/components/EditableText";
-import { hasContent } from "@/lib/cv-types";
+import { DEFAULT_SECTION_TITLES, hasContent } from "@/lib/cv-types";
 import { CvTemplate } from "@/lib/templates";
 import { CvView } from "@/lib/cv-view";
 import { CvTypography } from "@/lib/typography";
@@ -134,15 +134,17 @@ export function ExperienceBlock({
   template,
   view,
   timeline = false,
+  title = DEFAULT_SECTION_TITLES.experience,
 }: {
   template: CvTemplate;
   view: CvView;
   timeline?: boolean;
+  title?: string;
 }) {
   if (view.experience.length === 0) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Experience</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <div
         className={timeline ? "space-y-3 border-l-2 pl-3" : "space-y-2.5"}
         style={timeline ? { borderColor: template.rule } : undefined}
@@ -209,11 +211,19 @@ export function ExperienceBlock({
   );
 }
 
-export function ProjectsBlock({ template, view }: { template: CvTemplate; view: CvView }) {
+export function ProjectsBlock({
+  template,
+  view,
+  title = DEFAULT_SECTION_TITLES.projects,
+}: {
+  template: CvTemplate;
+  view: CvView;
+  title?: string;
+}) {
   if (view.projects.length === 0) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Projects</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <div className="space-y-2.5">
         {view.projects.map((item) => (
           <article key={item.id}>
@@ -261,11 +271,19 @@ export function ProjectsBlock({ template, view }: { template: CvTemplate; view: 
   );
 }
 
-export function EducationBlock({ template, view }: { template: CvTemplate; view: CvView }) {
+export function EducationBlock({
+  template,
+  view,
+  title = DEFAULT_SECTION_TITLES.education,
+}: {
+  template: CvTemplate;
+  view: CvView;
+  title?: string;
+}) {
   if (view.education.length === 0) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Education</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <div className="space-y-2">
         {view.education.map((item) => (
           <article key={item.id}>
@@ -315,14 +333,16 @@ export function EducationBlock({ template, view }: { template: CvTemplate; view:
 export function CertsBlock({
   template,
   certifications,
+  title = DEFAULT_SECTION_TITLES.certifications,
 }: {
   template: CvTemplate;
   certifications: string;
+  title?: string;
 }) {
   if (!hasContent(certifications)) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Certifications</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <EditableText
         as="div"
         multiline
@@ -335,11 +355,19 @@ export function CertsBlock({
   );
 }
 
-export function SkillsTable({ template, view }: { template: CvTemplate; view: CvView }) {
+export function SkillsTable({
+  template,
+  view,
+  title = DEFAULT_SECTION_TITLES.skills,
+}: {
+  template: CvTemplate;
+  view: CvView;
+  title?: string;
+}) {
   if (!view.skillsExist) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Skills</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <table className="w-full border-collapse text-[9.5pt]">
         <tbody>
           {view.skillRows.map((row) => (
@@ -361,11 +389,19 @@ export function SkillsTable({ template, view }: { template: CvTemplate; view: Cv
   );
 }
 
-export function SkillsChips({ template, view }: { template: CvTemplate; view: CvView }) {
+export function SkillsChips({
+  template,
+  view,
+  title = DEFAULT_SECTION_TITLES.skills,
+}: {
+  template: CvTemplate;
+  view: CvView;
+  title?: string;
+}) {
   if (!view.skillsExist) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Skills</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <div className="space-y-1.5">
         {view.skillRows.map((row) => (
           <div key={row.key} className="text-[9.5pt]">
@@ -383,14 +419,16 @@ export function SkillsChips({ template, view }: { template: CvTemplate; view: Cv
 export function SummaryBlock({
   template,
   summary,
+  title = DEFAULT_SECTION_TITLES.summary,
 }: {
   template: CvTemplate;
   summary: string;
+  title?: string;
 }) {
   if (!hasContent(summary)) return null;
   return (
     <section className="mb-3">
-      <SectionTitle template={template}>Summary</SectionTitle>
+      <SectionTitle template={template}>{title}</SectionTitle>
       <EditableText
         as="p"
         multiline

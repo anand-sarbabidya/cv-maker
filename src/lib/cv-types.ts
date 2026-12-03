@@ -26,6 +26,25 @@ export type EducationItem = {
   details: string;
 };
 
+export type SectionKey =
+  | "contact"
+  | "summary"
+  | "skills"
+  | "experience"
+  | "projects"
+  | "education"
+  | "certifications";
+
+export const DEFAULT_SECTION_TITLES: Record<SectionKey, string> = {
+  contact: "Contact",
+  summary: "Summary",
+  skills: "Skills",
+  experience: "Experience",
+  projects: "Projects",
+  education: "Education",
+  certifications: "Certifications",
+};
+
 export type CvData = {
   fullName: string;
   headline: string;
@@ -46,7 +65,14 @@ export type CvData = {
   projects: ProjectItem[];
   education: EducationItem[];
   certifications: string;
+  /** Custom form / CV section headings */
+  sectionTitles: Record<SectionKey, string>;
 };
+
+export function getSectionTitle(data: CvData, key: SectionKey): string {
+  const custom = data.sectionTitles?.[key]?.trim();
+  return custom || DEFAULT_SECTION_TITLES[key];
+}
 
 export function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -100,6 +126,7 @@ export const defaultCvData: CvData = {
   projects: [emptyProject()],
   education: [emptyEducation()],
   certifications: "",
+  sectionTitles: { ...DEFAULT_SECTION_TITLES },
 };
 
 /** Sample values shown only as input placeholders — not printed on the CV until filled. */
