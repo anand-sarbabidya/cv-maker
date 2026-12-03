@@ -7,6 +7,10 @@ import {
   applyStyleToSelection,
   applyWeightToSelection,
   hasPreviewSelection,
+  nudgeLineHeightOnSelection,
+  nudgeParagraphSpacingOnSelection,
+  readSelectionLineHeight,
+  readSelectionParagraphSpacing,
 } from "@/lib/selection-format";
 import {
   CV_FONTS,
@@ -31,10 +35,20 @@ export function FormatPanel({
 }: Props) {
   const [hasSelection, setHasSelection] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [lineHeight, setLineHeight] = useState(1.25);
+  const [paragraphSpacing, setParagraphSpacing] = useState(0);
   const font = getCvFont(value.fontId);
 
   useEffect(() => {
-    const sync = () => setHasSelection(hasPreviewSelection());
+    const sync = () => {
+      const selected = hasPreviewSelection();
+      setHasSelection(selected);
+      if (!selected) return;
+      const lh = readSelectionLineHeight();
+      const ps = readSelectionParagraphSpacing();
+      if (lh != null) setLineHeight(lh);
+      if (ps != null) setParagraphSpacing(ps);
+    };
     document.addEventListener("selectionchange", sync);
     return () => document.removeEventListener("selectionchange", sync);
   }, []);
@@ -46,6 +60,28 @@ export function FormatPanel({
       return;
     }
     setHint(`Applied ${label} to the selected text.`);
+  };
+
+  const nudgeLineHeight = (direction: 1 | -1) => {
+    const next = nudgeLineHeightOnSelection(direction);
+    if (next === false) {
+      setHint("Highlight text in the preview first, then adjust line spacing.");
+      return;
+    }
+    setLineHeight(next);
+    setHint(`Line spacing set to ${next.toFixed(2)}.`);
+  };
+
+  const nudgeParagraphSpacing = (direction: 1 | -1) => {
+    const next = nudgeParagraphSpacingOnSelection(direction);
+    if (next === false) {
+      setHint(
+        "Highlight text in the preview first, then adjust paragraph spacing.",
+      );
+      return;
+    }
+    setParagraphSpacing(next);
+    setHint(`Paragraph spacing set to ${next} pt.`);
   };
 
   return (
@@ -163,7 +199,7 @@ export function FormatPanel({
       </div>
 
       <FieldLabel>Selection style</FieldLabel>
-      <div className="mb-2 grid grid-cols-2 gap-1.5">
+      <div className="mb-3 grid grid-cols-2 gap-1.5">
         <button
           type="button"
           disabled={!previewEditable}
@@ -188,12 +224,71 @@ export function FormatPanel({
         </button>
       </div>
 
+      <SpacingStepper
+        label="Line spacing"
+        value={lineHeight.toFixed(2)}
+        disabled={!previewEditable}
+        onNudge={nudgeLineHeight}
+      />
+
+      <SpacingStepper
+        label="Paragraph spacing"
+        value={`${paragraphSpacing} pt`}
+        disabled={!previewEditable}
+        onNudge={nudgeParagraphSpacing}
+      />
+
       {hint ? (
         <p className="mt-2 text-[10px] font-medium text-[var(--accent)]" role="status">
           {hint}
         </p>
       ) : null}
     </aside>
+  );
+}
+
+function SpacingStepper({
+  label,
+  value,
+  disabled,
+  onNudge,
+}: {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  onNudge: (direction: 1 | -1) => void;
+}) {
+  return (
+    <div className="mb-3">
+      <FieldLabel>{label}</FieldLabel>
+      <div className="flex items-stretch gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs font-semibold text-[var(--ink)]">
+          {value}
+        </div>
+        <div className="flex w-8 flex-col gap-0.5">
+          <button
+            type="button"
+            aria-label={`Increase ${label}`}
+            disabled={disabled}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onNudge(1)}
+            className="flex flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-white text-[10px] font-bold leading-none text-[var(--ink)] disabled:opacity-50"
+          >
+            ▲
+          </button>
+          <button
+            type="button"
+            aria-label={`Decrease ${label}`}
+            disabled={disabled}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onNudge(-1)}
+            className="flex flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-white text-[10px] font-bold leading-none text-[var(--ink)] disabled:opacity-50"
+          >
+            ▼
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
