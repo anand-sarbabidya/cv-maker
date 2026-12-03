@@ -20,7 +20,15 @@ type FieldProps = {
 type SuggestionState = {
   text: string;
   provider: string;
+  degraded?: boolean;
 } | null;
+
+function providerLabel(provider: string, degraded?: boolean) {
+  if (degraded || provider === "local") return "offline polish";
+  if (provider === "groq") return "Groq AI";
+  if (provider === "pollinations") return "AI";
+  return provider;
+}
 
 export function Field({
   label,
@@ -106,6 +114,8 @@ export function Field({
         suggestion: string | null;
         provider?: string;
         angleIndex?: number;
+        degraded?: boolean;
+        reason?: string;
       };
       if (seq !== requestSeq.current) return;
       if (typeof data.angleIndex === "number") setAngleIndex(data.angleIndex);
@@ -116,14 +126,18 @@ export function Field({
           ...previousSuggestions.current.filter((item) => item !== data.suggestion),
           data.suggestion,
         ].slice(-6);
+        const degraded = Boolean(data.degraded || data.provider === "local");
         setSuggestion({
           text: data.suggestion,
           provider: data.provider ?? "llm",
+          degraded,
         });
         setStatus(
-          refresh
-            ? "New suggestion ready — accept, refresh again, or dismiss."
-            : "Suggestion ready — accept, refresh, or dismiss.",
+          degraded
+            ? "Free AI quota hit — showing offline polish. Add GROQ_API_KEY for reliable LLM refine."
+            : refresh
+              ? "New suggestion ready — accept, refresh again, or dismiss."
+              : "Suggestion ready — accept, refresh, or dismiss.",
         );
       } else {
         setStatus(
@@ -288,7 +302,7 @@ export function Field({
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
               Suggested rewrite
               <span className="ml-1 font-normal normal-case tracking-normal text-[var(--muted)]">
-                ({suggestion.provider})
+                ({providerLabel(suggestion.provider, suggestion.degraded)})
               </span>
             </p>
             <button

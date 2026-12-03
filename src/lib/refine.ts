@@ -162,10 +162,10 @@ export function localRefine(
     const variants = [
       cleaned.replace(/\s*\|\s*/g, " · "),
       cleaned.replace(/\s*·\s*/g, " | "),
-      cleaned.replace(/\bDeveloper\b/i, "Software Engineer"),
-      cleaned.replace(/\bEngineer\b/i, "Developer"),
-      cleaned,
-      cleaned,
+      cleaned.replace(/\bSoftware Developer\b/i, "Software Engineer"),
+      cleaned.replace(/\bSoftware Engineer\b/i, "Software Developer"),
+      cleaned.replace(/\bbuilding\b/i, "shipping"),
+      cleaned.replace(/\breliable\b/i, "production-ready"),
     ];
     return capitalizeSentence(variants[seed] || cleaned);
   }

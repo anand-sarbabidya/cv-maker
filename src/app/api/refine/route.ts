@@ -64,12 +64,13 @@ async function refineWithPollinations(
   prompt: string,
   temperature: number,
   seed: number,
+  model = "openai",
 ) {
   const res = await fetch("https://text.pollinations.ai/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "openai",
+      model,
       private: true,
       temperature,
       seed,
@@ -154,18 +155,44 @@ export async function POST(request: Request) {
   const prompt = buildRefinePrompt(kind, text, { angleIndex, avoid });
   const groqKey = process.env.GROQ_API_KEY?.trim();
 
-  try {
-    let suggestion: string;
-    let provider: "groq" | "pollinations";
-
+  async function generateWithLlm(nextPrompt: string, nextSeed: number, hot = false) {
+    const temp = hot ? 1 : temperature;
     if (groqKey) {
-      suggestion = await refineWithGroq(prompt, groqKey, temperature, seed);
-      provider = "groq";
-    } else {
-      suggestion = await refineWithPollinations(prompt, temperature, seed);
-      provider = "pollinations";
+      return {
+        suggestion: await refineWithGroq(nextPrompt, groqKey, temp, nextSeed),
+        provider: "groq" as const,
+      };
     }
 
+    try {
+      return {
+        suggestion: await refineWithPollinations(
+          nextPrompt,
+          temp,
+          nextSeed,
+          "openai",
+        ),
+        provider: "pollinations" as const,
+      };
+    } catch (primaryError) {
+      // Free Pollinations often returns 402 after quota — try a lighter model once.
+      console.warn("pollinations primary failed, retrying alternate model", primaryError);
+      return {
+        suggestion: await refineWithPollinations(
+          nextPrompt,
+          temp,
+          nextSeed + 3,
+          "openai-fast",
+        ),
+        provider: "pollinations" as const,
+      };
+    }
+  }
+
+  try {
+    const first = await generateWithLlm(prompt, seed);
+    let suggestion = first.suggestion;
+    let provider = first.provider;
     let cleaned = sanitizeSuggestion(suggestion, text, avoid);
 
     // One retry with a different angle if the model echoed a prior suggestion.
@@ -175,10 +202,9 @@ export async function POST(request: Request) {
         angleIndex: retryAngle,
         avoid,
       });
-      const retrySeed = seed + 17;
-      suggestion = groqKey
-        ? await refineWithGroq(retryPrompt, groqKey, 1, retrySeed)
-        : await refineWithPollinations(retryPrompt, 1, retrySeed);
+      const retry = await generateWithLlm(retryPrompt, seed + 17, true);
+      suggestion = retry.suggestion;
+      provider = retry.provider;
       cleaned = sanitizeSuggestion(suggestion, text, avoid);
       return NextResponse.json({
         suggestion: cleaned,
@@ -226,6 +252,9 @@ export async function POST(request: Request) {
       suggestion: fallback,
       provider: "local",
       degraded: true,
+      reason: groqKey
+        ? "llm_unavailable"
+        : "free_llm_quota_or_error",
       angleIndex: usedAngle,
     });
   }
