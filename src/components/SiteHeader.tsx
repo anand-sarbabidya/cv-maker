@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TcbLogo } from "@/components/TcbLogo";
 
 type Props = {
   variant?: "landing" | "builder";
@@ -10,10 +11,11 @@ export function SiteHeader({ variant = "landing" }: Props) {
       <nav className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="group inline-flex items-center"
+          className="group inline-flex items-center gap-2.5"
           aria-label="TCB home — Tech CV Builder"
         >
-          <span className="site-mark inline-flex h-10 min-w-10 items-center justify-center rounded-lg bg-[var(--ink)] px-2.5 font-[family-name:var(--font-display)] text-sm font-bold text-white transition group-hover:bg-black">
+          <TcbLogo className="h-9 w-9 transition group-hover:opacity-90" />
+          <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-[0.14em] text-[var(--ink)]">
             TCB
           </span>
         </Link>
