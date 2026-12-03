@@ -1,0 +1,535 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { EditableText } from "@/components/EditableText";
+import { hasContent } from "@/lib/cv-types";
+import { CvTemplate } from "@/lib/templates";
+import { CvView } from "@/lib/cv-view";
+import { CvTypography } from "@/lib/typography";
+
+export function weightCss(weight: CvTypography["fontWeight"] | CvTypography["headingWeight"]) {
+  return weight === "normal" ? 400 : Number(weight);
+}
+
+export function SectionTitle({
+  template,
+  children,
+}: {
+  template: CvTemplate;
+  children: ReactNode;
+}) {
+  return (
+    <h2
+      className="cv-heading mb-2 pb-1 text-[10.5pt] font-bold tracking-[0.08em]"
+      style={{
+        color: template.heading,
+        borderBottom: `1.5px solid ${template.rule}`,
+        textTransform: template.uppercaseSections ? "uppercase" : "none",
+        letterSpacing: template.uppercaseSections ? "0.08em" : "0.02em",
+      }}
+    >
+      {children}
+    </h2>
+  );
+}
+
+export function SoftTitle({
+  template,
+  children,
+}: {
+  template: CvTemplate;
+  children: ReactNode;
+}) {
+  return (
+    <h2 className="cv-heading mb-2 text-[11pt] font-semibold" style={{ color: template.heading }}>
+      {children}
+    </h2>
+  );
+}
+
+export function NameStyle(
+  template: CvTemplate,
+  typography?: CvTypography,
+): CSSProperties {
+  return {
+    color: template.heading,
+    fontWeight: typography
+      ? weightCss(typography.headingWeight)
+      : template.nameWeight,
+  };
+}
+
+export function ContactFields({
+  data,
+  template,
+  className = "",
+  style,
+  separator = " · ",
+}: {
+  data: {
+    location: string;
+    phone: string;
+    email: string;
+    linkedin: string;
+    github: string;
+    portfolio: string;
+  };
+  template: CvTemplate;
+  className?: string;
+  style?: CSSProperties;
+  separator?: string;
+}) {
+  const bits: { path: string; value: string }[] = [
+    { path: "location", value: data.location },
+    { path: "phone", value: data.phone },
+    { path: "email", value: data.email },
+    { path: "linkedin", value: data.linkedin },
+    { path: "github", value: data.github },
+    { path: "portfolio", value: data.portfolio },
+  ].filter((b) => hasContent(b.value));
+
+  if (bits.length === 0) return null;
+
+  return (
+    <p className={className} style={style}>
+      {bits.map((bit, i) => (
+        <span key={bit.path}>
+          {i > 0 ? separator : null}
+          <EditableText
+            path={bit.path}
+            value={bit.value}
+            placeholder={bit.path}
+            style={{ color: "inherit" }}
+          />
+        </span>
+      ))}
+    </p>
+  );
+}
+
+export function ExperienceBlock({
+  template,
+  view,
+  timeline = false,
+}: {
+  template: CvTemplate;
+  view: CvView;
+  timeline?: boolean;
+}) {
+  if (view.experience.length === 0) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Experience</SectionTitle>
+      <div
+        className={timeline ? "space-y-3 border-l-2 pl-3" : "space-y-2.5"}
+        style={timeline ? { borderColor: template.rule } : undefined}
+      >
+        {view.experience.map((item) => (
+          <article key={item.id} className={timeline ? "relative" : undefined}>
+            {timeline ? (
+              <span
+                className="absolute -left-[19px] top-1.5 h-2.5 w-2.5 rounded-full border-2 bg-white"
+                style={{ borderColor: template.accent }}
+              />
+            ) : null}
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="cv-heading font-bold">
+                <EditableText
+                  path={`experience.${item.id}.title`}
+                  value={item.title}
+                  placeholder="Role"
+                />
+                <span className="font-normal" style={{ color: template.muted }}>
+                  {" "}
+                  —{" "}
+                  <EditableText
+                    path={`experience.${item.id}.company`}
+                    value={item.company}
+                    placeholder="Company"
+                  />
+                </span>
+              </p>
+              <p className="whitespace-nowrap text-[9pt]" style={{ color: template.muted }}>
+                <EditableText
+                  path={`experience.${item.id}.start`}
+                  value={item.start}
+                  placeholder="Start"
+                />
+                {" – "}
+                <EditableText
+                  path={`experience.${item.id}.end`}
+                  value={item.end}
+                  placeholder="End"
+                />
+              </p>
+            </div>
+            <p className="text-[9.5pt] italic" style={{ color: template.muted }}>
+              <EditableText
+                path={`experience.${item.id}.location`}
+                value={item.location}
+                placeholder="Location"
+              />
+            </p>
+            <EditableText
+              as="div"
+              multiline
+              path={`experience.${item.id}.bullets`}
+              value={item.bullets}
+              placeholder={"Bullet one\nBullet two"}
+              className="mt-1 whitespace-pre-wrap pl-4 text-[10.5pt] [list-style:disc]"
+              style={{ display: "block" }}
+            />
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ProjectsBlock({ template, view }: { template: CvTemplate; view: CvView }) {
+  if (view.projects.length === 0) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Projects</SectionTitle>
+      <div className="space-y-2.5">
+        {view.projects.map((item) => (
+          <article key={item.id}>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="cv-heading font-bold">
+                <EditableText
+                  path={`projects.${item.id}.name`}
+                  value={item.name}
+                  placeholder="Project"
+                />
+              </p>
+              <p className="text-[9pt]" style={{ color: template.muted }}>
+                <EditableText
+                  path={`projects.${item.id}.link`}
+                  value={item.link}
+                  placeholder="Live link"
+                />
+                {" · "}
+                <EditableText
+                  path={`projects.${item.id}.github`}
+                  value={item.github}
+                  placeholder="GitHub"
+                />
+              </p>
+            </div>
+            <p className="text-[9.5pt]" style={{ color: template.muted }}>
+              <EditableText
+                path={`projects.${item.id}.description`}
+                value={item.description}
+                placeholder="Description"
+              />
+            </p>
+            <EditableText
+              as="div"
+              multiline
+              path={`projects.${item.id}.bullets`}
+              value={item.bullets}
+              placeholder={"Highlight one\nHighlight two"}
+              className="mt-1 whitespace-pre-wrap pl-4"
+            />
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function EducationBlock({ template, view }: { template: CvTemplate; view: CvView }) {
+  if (view.education.length === 0) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Education</SectionTitle>
+      <div className="space-y-2">
+        {view.education.map((item) => (
+          <article key={item.id}>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="cv-heading font-bold">
+                <EditableText
+                  path={`education.${item.id}.degree`}
+                  value={item.degree}
+                  placeholder="Degree"
+                />
+              </p>
+              <p className="text-[9pt]" style={{ color: template.muted }}>
+                <EditableText
+                  path={`education.${item.id}.year`}
+                  value={item.year}
+                  placeholder="Year"
+                />
+              </p>
+            </div>
+            <p className="text-[9.5pt] italic" style={{ color: template.muted }}>
+              <EditableText
+                path={`education.${item.id}.school`}
+                value={item.school}
+                placeholder="School"
+              />
+              {" — "}
+              <EditableText
+                path={`education.${item.id}.location`}
+                value={item.location}
+                placeholder="Location"
+              />
+            </p>
+            <p className="mt-0.5">
+              <EditableText
+                path={`education.${item.id}.details`}
+                value={item.details}
+                placeholder="Details"
+              />
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function CertsBlock({
+  template,
+  certifications,
+}: {
+  template: CvTemplate;
+  certifications: string;
+}) {
+  if (!hasContent(certifications)) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Certifications</SectionTitle>
+      <EditableText
+        as="div"
+        multiline
+        path="certifications"
+        value={certifications}
+        placeholder={"Certification one\nCertification two"}
+        className="whitespace-pre-wrap pl-4"
+      />
+    </section>
+  );
+}
+
+export function SkillsTable({ template, view }: { template: CvTemplate; view: CvView }) {
+  if (!view.skillsExist) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Skills</SectionTitle>
+      <table className="w-full border-collapse text-[9.5pt]">
+        <tbody>
+          {view.skillRows.map((row) => (
+            <tr key={row.key}>
+              <th
+                className="w-[28%] py-0.5 pr-2 text-left align-top font-semibold"
+                style={{ color: template.muted }}
+              >
+                {row.label}
+              </th>
+              <td className="py-0.5 align-top">
+                <EditableText path={row.key} value={row.value} placeholder={row.label} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function SkillsChips({ template, view }: { template: CvTemplate; view: CvView }) {
+  if (!view.skillsExist) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Skills</SectionTitle>
+      <div className="space-y-1.5">
+        {view.skillRows.map((row) => (
+          <div key={row.key} className="text-[9.5pt]">
+            <span className="font-semibold" style={{ color: template.muted }}>
+              {row.label}:{" "}
+            </span>
+            <EditableText path={row.key} value={row.value} placeholder={row.label} />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function SummaryBlock({
+  template,
+  summary,
+}: {
+  template: CvTemplate;
+  summary: string;
+}) {
+  if (!hasContent(summary)) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>Summary</SectionTitle>
+      <EditableText
+        as="p"
+        multiline
+        path="summary"
+        value={summary}
+        placeholder="Professional summary"
+        className="whitespace-pre-wrap"
+      />
+    </section>
+  );
+}
+
+export function ProfileHeader({
+  template,
+  data,
+  view,
+  typography,
+  variant = "classic",
+}: {
+  template: CvTemplate;
+  data: {
+    fullName: string;
+    headline: string;
+    location: string;
+    phone: string;
+    email: string;
+    linkedin: string;
+    github: string;
+    portfolio: string;
+  };
+  view: CvView;
+  typography?: CvTypography;
+  variant?: "classic" | "minimal" | "centered" | "executive" | "compact" | "band" | "sidebar";
+}) {
+  const name = (
+    <EditableText
+      as="span"
+      path="fullName"
+      value={data.fullName || view.name}
+      placeholder="Your Name"
+    />
+  );
+  const headline = (
+    <EditableText
+      path="headline"
+      value={data.headline}
+      placeholder="Headline"
+    />
+  );
+
+  if (variant === "sidebar") {
+    return (
+      <>
+        <h1
+          className="cv-heading mb-1 text-[16pt] leading-tight"
+          style={{
+            fontWeight: typography
+              ? weightCss(typography.headingWeight)
+              : template.nameWeight,
+            color: template.sidebarText,
+          }}
+        >
+          {name}
+        </h1>
+        <p className="mb-4 text-[9pt] opacity-90">{headline}</p>
+      </>
+    );
+  }
+
+  if (variant === "band") {
+    return (
+      <>
+        <h1
+          className="cv-heading mb-1 text-[26pt] leading-none"
+          style={{
+            fontWeight: typography
+              ? weightCss(typography.headingWeight)
+              : template.nameWeight,
+          }}
+        >
+          {name}
+        </h1>
+        <p className="mb-2 text-[11pt] opacity-95">{headline}</p>
+        <ContactFields
+          data={data}
+          template={template}
+          className="text-[9.5pt] opacity-90"
+        />
+      </>
+    );
+  }
+
+  const titleClass =
+    variant === "executive"
+      ? "mb-2 text-[32pt] leading-none tracking-tight"
+      : variant === "compact"
+        ? "text-[18pt] leading-none"
+        : variant === "centered" || variant === "minimal"
+          ? "mb-1 text-[28pt] leading-none"
+          : "mb-1 text-[26pt] leading-none tracking-[-0.02em]";
+
+  return (
+    <header
+      className={
+        variant === "centered"
+          ? "mb-4 text-center"
+          : variant === "minimal"
+            ? "mb-5 border-b pb-4"
+            : variant === "compact"
+              ? "mb-2 border-b pb-2"
+              : "mb-3"
+      }
+      style={
+        variant === "minimal" || variant === "compact"
+          ? { borderColor: template.rule }
+          : undefined
+      }
+    >
+      {variant === "compact" ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
+            {name}
+          </h1>
+          <p className="text-[10pt] font-semibold" style={{ color: template.muted }}>
+            {headline}
+          </p>
+        </div>
+      ) : (
+        <>
+          <h1 className={`cv-heading ${titleClass}`} style={NameStyle(template, typography)}>
+            {name}
+          </h1>
+          {variant === "executive" ? (
+            <div className="mb-3 h-1 w-24" style={{ backgroundColor: template.accent }} />
+          ) : null}
+          <p
+            className={
+              variant === "executive"
+                ? "mb-1 text-[12pt] font-medium tracking-wide"
+                : "mb-1 text-[11pt] font-medium"
+            }
+            style={{
+              color: variant === "centered" ? template.accent : template.muted,
+            }}
+          >
+            {headline}
+          </p>
+          {variant === "centered" ? (
+            <div
+              className="mx-auto mb-2 h-0.5 w-16"
+              style={{ backgroundColor: template.rule }}
+            />
+          ) : null}
+        </>
+      )}
+      <ContactFields
+        data={data}
+        template={template}
+        className={variant === "compact" ? "mt-1 text-[8.5pt]" : "text-[9.5pt]"}
+        style={{ color: template.muted }}
+        separator={variant === "executive" ? "  |  " : variant === "compact" ? " | " : " · "}
+      />
+    </header>
+  );
+}

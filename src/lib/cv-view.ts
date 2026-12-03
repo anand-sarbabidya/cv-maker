@@ -8,7 +8,7 @@ export type CvView = {
   contactBits: string[];
   links: LinkBit[];
   summary: string;
-  skillRows: { label: string; value: string }[];
+  skillRows: { key: string; label: string; value: string }[];
   skillsExist: boolean;
   experience: ExperienceItem[];
   projects: ProjectItem[];
@@ -43,12 +43,12 @@ export function buildCvView(data: CvData): CvView {
   ].filter(Boolean) as LinkBit[];
 
   const skillRows = [
-    { label: "Languages", value: data.languages },
-    { label: "Frontend", value: data.frontend },
-    { label: "Backend", value: data.backend },
-    { label: "Data", value: data.data },
-    { label: "Cloud & DevOps", value: data.cloud },
-    { label: "Practices", value: data.practices },
+    { key: "languages", label: "Languages", value: data.languages },
+    { key: "frontend", label: "Frontend", value: data.frontend },
+    { key: "backend", label: "Backend", value: data.backend },
+    { key: "data", label: "Data", value: data.data },
+    { key: "cloud", label: "Cloud & DevOps", value: data.cloud },
+    { key: "practices", label: "Practices", value: data.practices },
   ].filter((r) => hasContent(r.value));
 
   const experience = data.experience.filter(

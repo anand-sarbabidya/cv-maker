@@ -5,7 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
 import { CvForm } from "@/components/CvForm";
 import { CvPreview } from "@/components/CvPreview";
+import { FormatPanel } from "@/components/FormatPanel";
+import { GoogleFontsLoader } from "@/components/GoogleFontsLoader";
 import { TemplatePicker } from "@/components/TemplatePicker";
+import { setCvPath } from "@/lib/cv-paths";
 import {
   CvData,
   DEFAULT_PAGE_COLOR,
@@ -16,10 +19,17 @@ import {
   pageColorHex,
 } from "@/lib/cv-types";
 import { CV_TEMPLATES, DEFAULT_TEMPLATE_ID } from "@/lib/templates";
+import {
+  CV_FONTS,
+  CvTypography,
+  DEFAULT_TYPOGRAPHY,
+} from "@/lib/typography";
 
 const STORAGE_KEY = "tech-cv-builder:v1";
 const COLOR_KEY = "tech-cv-builder:page-color";
 const TEMPLATE_KEY = "tech-cv-builder:template";
+const TYPE_KEY = "tech-cv-builder:typography";
+const EDIT_KEY = "tech-cv-builder:preview-edit";
 
 export function CvBuilder() {
   return (
@@ -34,6 +44,8 @@ function CvBuilderInner() {
   const [data, setData] = useState<CvData>(defaultCvData);
   const [pageColorId, setPageColorId] = useState<PageColorId>(DEFAULT_PAGE_COLOR);
   const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
+  const [typography, setTypography] = useState<CvTypography>(DEFAULT_TYPOGRAPHY);
+  const [previewEditable, setPreviewEditable] = useState(true);
   const [formEpoch, setFormEpoch] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -62,6 +74,15 @@ function CvBuilderInner() {
           setTemplateId(savedTemplate);
         }
       }
+      const savedType = localStorage.getItem(TYPE_KEY);
+      if (savedType) {
+        const parsedType = JSON.parse(savedType) as CvTypography;
+        if (CV_FONTS.some((f) => f.id === parsedType.fontId)) {
+          setTypography({ ...DEFAULT_TYPOGRAPHY, ...parsedType });
+        }
+      }
+      const savedEdit = localStorage.getItem(EDIT_KEY);
+      if (savedEdit != null) setPreviewEditable(savedEdit === "1");
     } catch {
       // ignore corrupt local drafts
     }
@@ -83,8 +104,22 @@ function CvBuilderInner() {
     localStorage.setItem(TEMPLATE_KEY, templateId);
   }, [templateId, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(TYPE_KEY, JSON.stringify(typography));
+  }, [typography, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(EDIT_KEY, previewEditable ? "1" : "0");
+  }, [previewEditable, hydrated]);
+
   const handleChange = (next: CvData) => {
     startTransition(() => setData(next));
+  };
+
+  const handlePreviewFieldChange = (path: string, value: string) => {
+    startTransition(() => setData((prev) => setCvPath(prev, path, value)));
   };
 
   const handleClear = () => {
@@ -113,6 +148,9 @@ function CvBuilderInner() {
 
     setDownloading(true);
     try {
+      if (document.fonts?.ready) {
+        await document.fonts.ready;
+      }
       const html2canvas = (await import("html2canvas")).default;
       const { jsPDF } = await import("jspdf");
 
@@ -122,6 +160,18 @@ function CvBuilderInner() {
         backgroundColor: pageColor,
         logging: false,
         windowWidth: sheet.scrollWidth,
+        onclone: (doc) => {
+          // Strip edit rings from the PDF clone
+          doc.querySelectorAll(".cv-editable").forEach((el) => {
+            el.classList.remove(
+              "ring-2",
+              "ring-[var(--accent)]/35",
+              "bg-[var(--accent-soft)]/40",
+              "hover:ring-1",
+              "hover:ring-[var(--accent)]/25",
+            );
+          });
+        },
       });
 
       const imgData = canvas.toDataURL("image/png");
@@ -164,7 +214,8 @@ function CvBuilderInner() {
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8">
+      <GoogleFontsLoader />
       <header className="mb-8 max-w-3xl">
         <Link
           href="/"
@@ -176,8 +227,8 @@ function CvBuilderInner() {
           Tech CV Builder
         </h1>
         <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
-          Fill your details, pick a professional template beside the preview, and
-          download a PDF of only that preview page.
+          Edit in the form or click the live preview. Use the format panel for fonts
+          and weight. PDF exports only the preview sheet.
         </p>
       </header>
 
@@ -259,7 +310,7 @@ function CvBuilderInner() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
             <TemplatePicker selectedId={templateId} onSelect={setTemplateId} />
 
             <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--line)] shadow-[0_18px_50px_rgba(15,40,70,0.12)]">
@@ -268,9 +319,19 @@ function CvBuilderInner() {
                   data={data}
                   pageColor={pageColor}
                   templateId={templateId}
+                  typography={typography}
+                  editable={previewEditable}
+                  onFieldChange={handlePreviewFieldChange}
                 />
               </div>
             </div>
+
+            <FormatPanel
+              value={typography}
+              onChange={setTypography}
+              previewEditable={previewEditable}
+              onTogglePreviewEdit={setPreviewEditable}
+            />
           </div>
         </div>
       </div>
