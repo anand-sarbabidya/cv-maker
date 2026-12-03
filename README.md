@@ -12,7 +12,7 @@ Landing page plus a full CV builder: pick a professional template, fill details,
 - Ten professional layouts selectable from the landing page or builder sidebar
 - Live A4 preview and page-color tints
 - **Edit** / **Reset** / **Done** / **Refine with AI** on form fields (never in the PDF)
-- Optional `GROQ_API_KEY` for Groq Llama; otherwise a free public model + local fallback
+- Optional `GEMINI_API_KEY` for Google Gemini (recommended); otherwise a free public model + local fallback
 - Draft autosaves in the browser
 
 ## Run locally
@@ -27,8 +27,10 @@ Open [http://127.0.0.1:3847](http://127.0.0.1:3847).
 Optional:
 
 ```bash
-export GROQ_API_KEY=your_free_key_from_console.groq.com
+export GEMINI_API_KEY=your_key_from_aistudio.google.com
 ```
+
+Get a free key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 ## Deploy on Vercel
 
@@ -36,7 +38,7 @@ export GROQ_API_KEY=your_free_key_from_console.groq.com
 npx vercel --prod
 ```
 
-Add `GROQ_API_KEY` in the Vercel project Environment Variables if you want Groq instead of the default free provider.
+Add `GEMINI_API_KEY` in the Vercel project Environment Variables for reliable Gemini refine.
 
 ## Privacy
 

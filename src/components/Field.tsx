@@ -25,7 +25,7 @@ type SuggestionState = {
 
 function providerLabel(provider: string, degraded?: boolean) {
   if (degraded || provider === "local") return "offline polish";
-  if (provider === "groq") return "Groq AI";
+  if (provider === "gemini") return "Gemini AI";
   if (provider === "pollinations") return "AI";
   return provider;
 }
@@ -134,7 +134,7 @@ export function Field({
         });
         setStatus(
           degraded
-            ? "Free AI quota hit — showing offline polish. Add GROQ_API_KEY for reliable LLM refine."
+            ? "Free AI quota hit — showing offline polish. Add GEMINI_API_KEY for reliable Gemini refine."
             : refresh
               ? "New suggestion ready — accept, refresh again, or dismiss."
               : "Suggestion ready — accept, refresh, or dismiss.",

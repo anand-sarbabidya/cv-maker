@@ -19,44 +19,56 @@ type Body = {
   refresh?: boolean;
 };
 
-async function refineWithGroq(
+const GEMINI_MODEL = "gemini-2.0-flash";
+
+async function refineWithGemini(
   prompt: string,
   apiKey: string,
   temperature: number,
-  seed: number,
 ) {
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+  const url = new URL(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+  );
+  url.searchParams.set("key", apiKey);
+
+  const res = await fetch(url.toString(), {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "llama-3.1-8b-instant",
-      temperature,
-      top_p: 0.95,
-      seed,
-      max_tokens: 500,
-      messages: [
+      systemInstruction: {
+        parts: [
+          {
+            text: "You are a tech CV writing assistant. Return only the improved text. When asked for a different variation, change wording and structure meaningfully while keeping facts. No quotes, no preamble, no markdown.",
+          },
+        ],
+      },
+      contents: [
         {
-          role: "system",
-          content:
-            "You are a tech CV writing assistant. Return only the improved text. When asked for a different variation, change wording and structure meaningfully while keeping facts.",
+          role: "user",
+          parts: [{ text: prompt }],
         },
-        { role: "user", content: prompt },
       ],
+      generationConfig: {
+        temperature,
+        topP: 0.95,
+        maxOutputTokens: 600,
+      },
     }),
   });
 
   if (!res.ok) {
-    throw new Error(`Groq error ${res.status}`);
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Gemini error ${res.status}${detail ? `: ${detail.slice(0, 180)}` : ""}`);
   }
 
   const json = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
-  const content = json.choices?.[0]?.message?.content?.trim();
-  if (!content) throw new Error("Empty Groq response");
+  const content = json.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text ?? "")
+    .join("")
+    .trim();
+  if (!content) throw new Error("Empty Gemini response");
   return content;
 }
 
@@ -153,14 +165,14 @@ export async function POST(request: Request) {
   }
 
   const prompt = buildRefinePrompt(kind, text, { angleIndex, avoid });
-  const groqKey = process.env.GROQ_API_KEY?.trim();
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
 
   async function generateWithLlm(nextPrompt: string, nextSeed: number, hot = false) {
     const temp = hot ? 1 : temperature;
-    if (groqKey) {
+    if (geminiKey) {
       return {
-        suggestion: await refineWithGroq(nextPrompt, groqKey, temp, nextSeed),
-        provider: "groq" as const,
+        suggestion: await refineWithGemini(nextPrompt, geminiKey, temp),
+        provider: "gemini" as const,
       };
     }
 
@@ -175,7 +187,6 @@ export async function POST(request: Request) {
         provider: "pollinations" as const,
       };
     } catch (primaryError) {
-      // Free Pollinations often returns 402 after quota — try a lighter model once.
       console.warn("pollinations primary failed, retrying alternate model", primaryError);
       return {
         suggestion: await refineWithPollinations(
@@ -195,7 +206,6 @@ export async function POST(request: Request) {
     let provider = first.provider;
     let cleaned = sanitizeSuggestion(suggestion, text, avoid);
 
-    // One retry with a different angle if the model echoed a prior suggestion.
     if (!cleaned && refresh) {
       const retryAngle = (angleIndex + 1) % REFINE_ANGLES.length;
       const retryPrompt = buildRefinePrompt(kind, text, {
@@ -234,7 +244,6 @@ export async function POST(request: Request) {
         break;
       }
     }
-    // Last resort: append a light stylistic cue so Refresh never dead-ends offline.
     if (!fallback) {
       const base = localRefine(kind, text, angleIndex) || text.trim();
       const cues = [
@@ -245,16 +254,17 @@ export async function POST(request: Request) {
         kind === "skills"
           ? reorderSkillsOffline(text, angleIndex + avoid.length)
           : emphasizeOffline(base, angleIndex + avoid.length);
-      fallback = sanitizeSuggestion(altered, text, avoid) ?? sanitizeSuggestion(cues[1], text) ?? altered;
+      fallback =
+        sanitizeSuggestion(altered, text, avoid) ??
+        sanitizeSuggestion(cues[1], text) ??
+        altered;
       usedAngle = angleIndex;
     }
     return NextResponse.json({
       suggestion: fallback,
       provider: "local",
       degraded: true,
-      reason: groqKey
-        ? "llm_unavailable"
-        : "free_llm_quota_or_error",
+      reason: geminiKey ? "llm_unavailable" : "missing_gemini_or_free_quota",
       angleIndex: usedAngle,
     });
   }
