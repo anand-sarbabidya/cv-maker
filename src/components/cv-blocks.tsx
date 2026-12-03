@@ -109,14 +109,6 @@ export function ContactFields({
           key={bit.path}
           className="inline-flex max-w-full items-center whitespace-nowrap"
         >
-          {i > 0 ? (
-            <span
-              aria-hidden
-              className="mx-2 inline-block shrink-0 opacity-45"
-            >
-              {separator.trim() || "|"}
-            </span>
-          ) : null}
           <EditableText
             path={bit.path}
             value={bit.value}
@@ -124,6 +116,14 @@ export function ContactFields({
             className="min-w-0"
             style={{ color: "inherit" }}
           />
+          {i < bits.length - 1 ? (
+            <span
+              aria-hidden
+              className="ml-2 mr-2 inline-block shrink-0 opacity-45"
+            >
+              {separator.trim() || "|"}
+            </span>
+          ) : null}
         </span>
       ))}
     </div>
