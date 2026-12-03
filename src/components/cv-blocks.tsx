@@ -2,7 +2,12 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { EditableText } from "@/components/EditableText";
-import { DEFAULT_SECTION_TITLES, hasContent } from "@/lib/cv-types";
+import {
+  CvData,
+  DEFAULT_SECTION_TITLES,
+  ReferenceItem,
+  hasContent,
+} from "@/lib/cv-types";
 import { CvTemplate } from "@/lib/templates";
 import { CvView } from "@/lib/cv-view";
 import { CvTypography } from "@/lib/typography";
@@ -352,6 +357,191 @@ export function CertsBlock({
         className="whitespace-pre-wrap pl-4"
       />
     </section>
+  );
+}
+
+export function TextBlock({
+  template,
+  path,
+  value,
+  title,
+  placeholder,
+}: {
+  template: CvTemplate;
+  path: string;
+  value: string;
+  title: string;
+  placeholder?: string;
+}) {
+  if (!hasContent(value)) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>{title}</SectionTitle>
+      <EditableText
+        as="div"
+        multiline
+        fillWidth
+        path={path}
+        value={value}
+        placeholder={placeholder || title}
+        className="text-[9.5pt]"
+      />
+    </section>
+  );
+}
+
+export function ReferencesBlock({
+  template,
+  references,
+  title = DEFAULT_SECTION_TITLES.references,
+}: {
+  template: CvTemplate;
+  references: ReferenceItem[];
+  title?: string;
+}) {
+  const filled = references.filter(
+    (item) =>
+      hasContent(item.name) ||
+      hasContent(item.title) ||
+      hasContent(item.affiliation) ||
+      hasContent(item.contact),
+  );
+  if (filled.length === 0) return null;
+  return (
+    <section className="mb-3">
+      <SectionTitle template={template}>{title}</SectionTitle>
+      <div className="space-y-2">
+        {filled.map((item) => (
+          <article key={item.id} className="text-[9.5pt]">
+            <p className="cv-heading font-bold">
+              <EditableText
+                path={`references.${item.id}.name`}
+                value={item.name}
+                placeholder="Name"
+              />
+            </p>
+            <p style={{ color: template.muted }}>
+              <EditableText
+                path={`references.${item.id}.title`}
+                value={item.title}
+                placeholder="Title"
+              />
+              {hasContent(item.title) && hasContent(item.affiliation) ? " — " : null}
+              <EditableText
+                path={`references.${item.id}.affiliation`}
+                value={item.affiliation}
+                placeholder="Affiliation"
+              />
+            </p>
+            <p style={{ color: template.muted }}>
+              <EditableText
+                path={`references.${item.id}.contact`}
+                value={item.contact}
+                placeholder="Contact"
+              />
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Extra academic / optional sections — only render when filled. */
+export function ExtraSections({
+  template,
+  data,
+  titles,
+}: {
+  template: CvTemplate;
+  data: CvData;
+  titles: Record<string, string>;
+}) {
+  return (
+    <>
+      <TextBlock
+        template={template}
+        path="researchInterests"
+        value={data.researchInterests}
+        title={titles.researchInterests}
+        placeholder="Research interests"
+      />
+      <TextBlock
+        template={template}
+        path="publications"
+        value={data.publications}
+        title={titles.publications}
+        placeholder="Publications"
+      />
+      <TextBlock
+        template={template}
+        path="researchExperience"
+        value={data.researchExperience}
+        title={titles.researchExperience}
+        placeholder="Research experience"
+      />
+      <TextBlock
+        template={template}
+        path="teachingExperience"
+        value={data.teachingExperience}
+        title={titles.teachingExperience}
+        placeholder="Teaching experience"
+      />
+      <TextBlock
+        template={template}
+        path="grants"
+        value={data.grants}
+        title={titles.grants}
+        placeholder="Grants and fellowships"
+      />
+      <TextBlock
+        template={template}
+        path="presentations"
+        value={data.presentations}
+        title={titles.presentations}
+        placeholder="Presentations"
+      />
+      <TextBlock
+        template={template}
+        path="academicService"
+        value={data.academicService}
+        title={titles.academicService}
+        placeholder="Academic service"
+      />
+      <TextBlock
+        template={template}
+        path="honors"
+        value={data.honors}
+        title={titles.honors}
+        placeholder="Honors and awards"
+      />
+      <TextBlock
+        template={template}
+        path="leadership"
+        value={data.leadership}
+        title={titles.leadership}
+        placeholder="Leadership"
+      />
+      <TextBlock
+        template={template}
+        path="patents"
+        value={data.patents}
+        title={titles.patents}
+        placeholder="Patents"
+      />
+      <TextBlock
+        template={template}
+        path="volunteer"
+        value={data.volunteer}
+        title={titles.volunteer}
+        placeholder="Volunteer experience"
+      />
+      <ReferencesBlock
+        template={template}
+        references={data.references}
+        title={titles.references}
+      />
+    </>
   );
 }
 

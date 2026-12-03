@@ -33,7 +33,19 @@ export type SectionKey =
   | "experience"
   | "projects"
   | "education"
-  | "certifications";
+  | "certifications"
+  | "researchInterests"
+  | "publications"
+  | "researchExperience"
+  | "teachingExperience"
+  | "grants"
+  | "presentations"
+  | "academicService"
+  | "references"
+  | "honors"
+  | "leadership"
+  | "patents"
+  | "volunteer";
 
 export const DEFAULT_SECTION_TITLES: Record<SectionKey, string> = {
   contact: "Contact",
@@ -42,7 +54,50 @@ export const DEFAULT_SECTION_TITLES: Record<SectionKey, string> = {
   experience: "Experience",
   projects: "Projects",
   education: "Education",
-  certifications: "Certifications",
+  certifications: "Certifications & Licenses",
+  researchInterests: "Research Interests",
+  publications: "Publications",
+  researchExperience: "Research Experience",
+  teachingExperience: "Teaching Experience",
+  grants: "Grants, Fellowships & Scholarships",
+  presentations: "Presentations & Posters",
+  academicService: "Academic Service",
+  references: "References",
+  honors: "Honors & Awards",
+  leadership: "Leadership & Extracurricular",
+  patents: "Patents",
+  volunteer: "Volunteer Experience",
+};
+
+/** Core sections open by default; extra academic/industry sections start collapsed. */
+export const DEFAULT_SECTION_OPEN: Record<SectionKey, boolean> = {
+  contact: true,
+  summary: true,
+  skills: true,
+  experience: true,
+  projects: true,
+  education: true,
+  certifications: true,
+  researchInterests: false,
+  publications: false,
+  researchExperience: false,
+  teachingExperience: false,
+  grants: false,
+  presentations: false,
+  academicService: false,
+  references: false,
+  honors: false,
+  leadership: false,
+  patents: false,
+  volunteer: false,
+};
+
+export type ReferenceItem = {
+  id: string;
+  name: string;
+  title: string;
+  affiliation: string;
+  contact: string;
 };
 
 export type CvData = {
@@ -65,6 +120,18 @@ export type CvData = {
   projects: ProjectItem[];
   education: EducationItem[];
   certifications: string;
+  researchInterests: string;
+  publications: string;
+  researchExperience: string;
+  teachingExperience: string;
+  grants: string;
+  presentations: string;
+  academicService: string;
+  references: ReferenceItem[];
+  honors: string;
+  leadership: string;
+  patents: string;
+  volunteer: string;
   /** Custom form / CV section headings */
   sectionTitles: Record<SectionKey, string>;
 };
@@ -106,6 +173,14 @@ export const emptyEducation = (): EducationItem => ({
   details: "",
 });
 
+export const emptyReference = (): ReferenceItem => ({
+  id: createId(),
+  name: "",
+  title: "",
+  affiliation: "",
+  contact: "",
+});
+
 export const defaultCvData: CvData = {
   fullName: "",
   headline: "",
@@ -126,6 +201,18 @@ export const defaultCvData: CvData = {
   projects: [emptyProject()],
   education: [emptyEducation()],
   certifications: "",
+  researchInterests: "",
+  publications: "",
+  researchExperience: "",
+  teachingExperience: "",
+  grants: "",
+  presentations: "",
+  academicService: "",
+  references: [emptyReference()],
+  honors: "",
+  leadership: "",
+  patents: "",
+  volunteer: "",
   sectionTitles: { ...DEFAULT_SECTION_TITLES },
 };
 
@@ -166,6 +253,25 @@ export const placeholders = {
   eduYear: "2021",
   eduDetails: "Relevant coursework: Data Structures, Databases, OS",
   certifications: "AWS Certified Developer – Associate (2024)",
+  researchInterests: "Human-computer interaction, trustworthy ML, educational technology",
+  publications:
+    "Rahman, A. (2024). Scalable ranking for educational search. Proceedings of CHI.\nRahman, A. & Chen, L. (2023). Robust evaluation of retrieval systems. arXiv:2301.00000.",
+  researchExperience:
+    "Research Assistant — NLP Lab, University of Dhaka (2022–2023)\nBuilt annotation pipelines and baselines for Bangla text classification.",
+  teachingExperience:
+    "Teaching Assistant — Data Structures (CSE 2101), University of Dhaka (Fall 2021)\nLed weekly labs and mentored 30+ undergraduates.",
+  grants: "National Science Fellowship (2023) — stipend for thesis research on retrieval evaluation.",
+  presentations:
+    "Poster: Robust evaluation of retrieval systems — ACL Student Research Workshop (2023)\nTalk: Building educational search — local HCI meetup (2024)",
+  academicService: "Reviewer — CHI Late-Breaking Work (2024)\nStudent volunteer — local research symposium",
+  honors: "Dean’s List (2020–2021)\nHackathon winner — National Smart Bangladesh Hackathon (2022)",
+  leadership: "President — University Programming Club (2021)\nOrganized weekly contests and a 120-person on-campus hackathon.",
+  patents: "Pending: Adaptive study-plan generator (BD application no. XX/2024)",
+  volunteer: "Mentor — Code for Bangladesh workshops (2022–Present)\nPro-bono web rebuild for a local education NGO.",
+  refName: "Dr. Nasrin Ahmed",
+  refTitle: "Associate Professor",
+  refAffiliation: "Dept. of CSE, University of Dhaka",
+  refContact: "nasrin@cse.du.ac.bd · +880 1XXX-XXXXXX",
 };
 
 export function lines(text: string): string[] {

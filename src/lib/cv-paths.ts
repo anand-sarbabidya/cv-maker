@@ -41,5 +41,15 @@ export function setCvPath(data: CvData, path: string, value: string): CvData {
     };
   }
 
+  if (parts[0] === "references" && parts.length === 3) {
+    const [, id, field] = parts;
+    return {
+      ...data,
+      references: data.references.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
+    };
+  }
+
   return data;
 }

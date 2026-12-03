@@ -285,15 +285,21 @@ export function SectionCard({
   onTitleChange,
   children,
   action,
+  defaultOpen = true,
+  hint,
 }: {
   title: string;
   /** When set, category title gets Edit / Done like form fields */
   onTitleChange?: (title: string) => void;
   children: ReactNode;
   action?: ReactNode;
+  /** Collapsible body; core sections default open, extras can start closed */
+  defaultOpen?: boolean;
+  hint?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
+  const [open, setOpen] = useState(defaultOpen);
 
   useEffect(() => {
     if (!editing) setDraft(title);
@@ -308,8 +314,17 @@ export function SectionCard({
 
   return (
     <section className="rounded-xl border border-[var(--line)] bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--line)] bg-white text-sm font-bold text-[var(--ink)] hover:bg-[var(--panel)]"
+          >
+            {open ? "−" : "+"}
+          </button>
           {editing && onTitleChange ? (
             <input
               type="text"
@@ -330,9 +345,13 @@ export function SectionCard({
               autoFocus
             />
           ) : (
-            <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
+            <button
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              className="min-w-0 text-left font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]"
+            >
               {title}
-            </h2>
+            </button>
           )}
           {onTitleChange ? (
             editing ? (
@@ -349,6 +368,7 @@ export function SectionCard({
                 onClick={() => {
                   setDraft(title);
                   setEditing(true);
+                  setOpen(true);
                 }}
                 className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
               >
@@ -359,7 +379,10 @@ export function SectionCard({
         </div>
         {action}
       </div>
-      <div className="space-y-4">{children}</div>
+      {hint && open ? (
+        <p className="mt-2 text-xs text-[var(--muted)]">{hint}</p>
+      ) : null}
+      {open ? <div className="mt-4 space-y-4">{children}</div> : null}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { EditableText } from "@/components/EditableText";
 import { PreviewEditProvider } from "@/components/PreviewEditContext";
 import {
   CertsBlock,
+  ExtraSections,
   ContactFields,
   EducationBlock,
   ExperienceBlock,
@@ -99,6 +100,18 @@ function sectionTitles(data: CvData) {
     projects: getSectionTitle(data, "projects"),
     education: getSectionTitle(data, "education"),
     certifications: getSectionTitle(data, "certifications"),
+    researchInterests: getSectionTitle(data, "researchInterests"),
+    publications: getSectionTitle(data, "publications"),
+    researchExperience: getSectionTitle(data, "researchExperience"),
+    teachingExperience: getSectionTitle(data, "teachingExperience"),
+    grants: getSectionTitle(data, "grants"),
+    presentations: getSectionTitle(data, "presentations"),
+    academicService: getSectionTitle(data, "academicService"),
+    references: getSectionTitle(data, "references"),
+    honors: getSectionTitle(data, "honors"),
+    leadership: getSectionTitle(data, "leadership"),
+    patents: getSectionTitle(data, "patents"),
+    volunteer: getSectionTitle(data, "volunteer"),
   };
 }
 
@@ -171,6 +184,7 @@ function TemplateBody({
           <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
           <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
           <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+          <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
         </div>
       );
     case "executive":
@@ -189,6 +203,7 @@ function TemplateBody({
           <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
           <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
           <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+          <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
         </div>
       );
     case "compact":
@@ -207,6 +222,7 @@ function TemplateBody({
           <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
           <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
           <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+          <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
         </div>
       );
     case "minimal":
@@ -238,6 +254,7 @@ function TemplateBody({
           <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
           <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
           <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+          <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
         </div>
       );
     case "classic":
@@ -257,6 +274,7 @@ function TemplateBody({
           <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
           <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
           <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+          <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
         </div>
       );
   }
@@ -347,6 +365,7 @@ function SidebarLayout({
         <ExperienceBlock template={template} view={view} title={sectionTitles(data).experience} />
         <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
         <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
+        <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
       </main>
     </div>
   );
@@ -384,6 +403,7 @@ function HeaderBandLayout({
         <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
         <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
         <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+        <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
       </div>
     </div>
   );
@@ -424,6 +444,7 @@ function AccentBarLayout({
         <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
         <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
         <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+        <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
       </div>
     </div>
   );
@@ -469,6 +490,7 @@ function TimelineLayout({
       <ProjectsBlock template={template} view={view} title={sectionTitles(data).projects} />
       <EducationBlock template={template} view={view} title={sectionTitles(data).education} />
       <CertsBlock template={template} certifications={data.certifications} title={sectionTitles(data).certifications} />
+      <ExtraSections template={template} data={data} titles={sectionTitles(data)} />
     </div>
   );
 }

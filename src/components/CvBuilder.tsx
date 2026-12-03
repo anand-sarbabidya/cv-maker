@@ -72,6 +72,10 @@ function CvBuilderInner() {
         setData({
           ...defaultCvData,
           ...parsed,
+          references:
+            parsed.references && parsed.references.length > 0
+              ? parsed.references
+              : defaultCvData.references,
           sectionTitles: {
             ...DEFAULT_SECTION_TITLES,
             ...(parsed.sectionTitles ?? {}),
