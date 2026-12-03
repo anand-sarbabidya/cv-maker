@@ -20,6 +20,13 @@ type Props = {
   as?: "span" | "p" | "h1" | "h2" | "div";
 };
 
+/** Keep intentional leading/trailing spaces from being collapsed by HTML/CSS. */
+function encodeEdgeSpaces(value: string) {
+  return value
+    .replace(/^ +/u, (match) => "\u00a0".repeat(match.length))
+    .replace(/ +$/u, (match) => "\u00a0".repeat(match.length));
+}
+
 export function EditableText({
   path,
   value,
@@ -62,6 +69,7 @@ export function EditableText({
     const onRichCommit = (event: Event) => {
       const detail = (event as CustomEvent<{ path: string; html: string }>).detail;
       if (!detail || detail.path !== path) return;
+      // Keep &nbsp; so spaced positioning from format wraps still sticks.
       onFieldChange(path, detail.html);
     };
     node.addEventListener("cv-rich-commit", onRichCommit);
@@ -73,19 +81,23 @@ export function EditableText({
       setEditing(false);
       return;
     }
-    const html = ref.current.innerHTML.replace(/\u00a0/g, " ");
-    const text = (ref.current.innerText || "").replace(/\u00a0/g, " ");
-    if (text.trim() === placeholder) {
+    // Do not convert nbsp → space: browsers use nbsp for leading spaces in contentEditable.
+    const html = ref.current.innerHTML;
+    const text = ref.current.innerText || "";
+    const plain = text.replace(/\u00a0/g, " ");
+
+    if (plain.trim() === placeholder || plain.trim() === "") {
       onFieldChange(path, "");
       setEditing(false);
       return;
     }
-    if (isRichHtml(html) && stripHtml(html).length > 0) {
+
+    if (isRichHtml(html) && stripHtml(html).replace(/\u00a0/g, " ").trim().length > 0) {
       onFieldChange(path, html);
     } else {
       const normalized = multiline
-        ? text.replace(/\n{3,}/g, "\n\n")
-        : text.replace(/\n+/g, " ").trim();
+        ? encodeEdgeSpaces(text.replace(/\n{3,}/g, "\n\n"))
+        : encodeEdgeSpaces(text.replace(/\n+/g, " "));
       onFieldChange(path, normalized);
     }
     setEditing(false);
@@ -104,21 +116,20 @@ export function EditableText({
     }
   };
 
+  const spaceClass = "whitespace-pre-wrap";
+
   if (!editable) {
     if (isRichHtml(value)) {
       return (
         <Tag
-          className={`${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
+          className={`${spaceClass} ${className}`}
           style={style}
           dangerouslySetInnerHTML={{ __html: value }}
         />
       );
     }
     return (
-      <Tag
-        className={`${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
-        style={style}
-      >
+      <Tag className={`${spaceClass} ${className}`} style={style}>
         {value || null}
       </Tag>
     );
@@ -131,7 +142,7 @@ export function EditableText({
         editing
           ? "rounded-sm ring-2 ring-[var(--accent)]/35 bg-[var(--accent-soft)]/40"
           : "cursor-text hover:rounded-sm hover:ring-1 hover:ring-[var(--accent)]/25"
-      } ${!value ? "opacity-50" : ""} ${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
+      } ${!value ? "opacity-50" : ""} ${spaceClass} ${className}`}
       style={style}
       contentEditable={editing}
       suppressContentEditableWarning
