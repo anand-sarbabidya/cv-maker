@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  SELECTION_COLORS,
+  applyColorToSelection,
   applyFontFamilyToSelection,
   applyStyleToSelection,
   applyWeightToSelection,
@@ -261,6 +263,48 @@ export function FormatPanel({
         >
           Italic
         </button>
+      </div>
+
+      <FieldLabel>Selection color</FieldLabel>
+      <div className="mb-3">
+        <div className="mb-1.5 grid grid-cols-4 gap-1.5">
+          {SELECTION_COLORS.map((swatch) => (
+            <button
+              key={swatch.id}
+              type="button"
+              title={swatch.label}
+              aria-label={`Apply ${swatch.label} color`}
+              disabled={!previewEditable}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                savePreviewSelection();
+              }}
+              onClick={() =>
+                requireSelection(
+                  () => applyColorToSelection(swatch.value),
+                  swatch.label,
+                )
+              }
+              className="h-7 rounded-md border border-[var(--line)] disabled:opacity-50"
+              style={{ backgroundColor: swatch.value }}
+            />
+          ))}
+        </div>
+        <label className="flex items-center gap-2 rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-[11px] text-[var(--muted)]">
+          <span className="shrink-0 font-semibold">Custom</span>
+          <input
+            type="color"
+            defaultValue="#1a1f2e"
+            disabled={!previewEditable}
+            className="h-6 w-full cursor-pointer rounded border-0 bg-transparent p-0 disabled:opacity-50"
+            onMouseDown={() => savePreviewSelection()}
+            onPointerDown={() => savePreviewSelection()}
+            onChange={(e) => {
+              const color = e.target.value;
+              requireSelection(() => applyColorToSelection(color), color);
+            }}
+          />
+        </label>
       </div>
 
       <SpacingStepper

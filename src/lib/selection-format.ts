@@ -12,6 +12,17 @@ export const FONT_SIZE_STEPS = [
   8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 16, 18, 20, 22, 24,
 ] as const;
 
+export const SELECTION_COLORS: { id: string; label: string; value: string }[] = [
+  { id: "ink", label: "Ink", value: "#1a1f2e" },
+  { id: "charcoal", label: "Charcoal", value: "#334155" },
+  { id: "slate", label: "Slate", value: "#64748b" },
+  { id: "navy", label: "Navy", value: "#0f4c81" },
+  { id: "teal", label: "Teal", value: "#0f766e" },
+  { id: "forest", label: "Forest", value: "#166534" },
+  { id: "burgundy", label: "Burgundy", value: "#9f1239" },
+  { id: "rust", label: "Rust", value: "#c2410c" },
+];
+
 /** Kept while focus moves to Format controls (e.g. font <select>). */
 let savedPreviewRange: Range | null = null;
 
@@ -231,6 +242,12 @@ export function applyWeightToSelection(weight: string) {
 
 export function applyStyleToSelection(style: "normal" | "italic") {
   const ok = applyStylesToSelection({ fontStyle: style });
+  if (ok) savePreviewSelection();
+  return ok;
+}
+
+export function applyColorToSelection(color: string) {
+  const ok = applyStylesToSelection({ color });
   if (ok) savePreviewSelection();
   return ok;
 }
