@@ -19,7 +19,8 @@ type Body = {
   refresh?: boolean;
 };
 
-const GEMINI_MODEL = "gemini-2.0-flash";
+/** Free-tier Flash model (gemini-2.0-flash was shut down). */
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 async function refineWithGemini(
   prompt: string,
