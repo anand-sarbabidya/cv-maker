@@ -26,7 +26,7 @@ export function TemplatePicker({ selectedId, onSelect }: Props) {
               onClick={() => onSelect(template.id)}
               className={`w-[132px] shrink-0 rounded-xl border bg-white/90 p-2 text-left transition lg:w-full ${
                 selected
-                  ? "border-[var(--accent)] shadow-[0_10px_24px_rgba(111,82,46,0.14)] ring-2 ring-[var(--accent)]/25"
+                  ? "border-[var(--accent)] shadow-[0_10px_24px_rgba(37,99,235,0.14)] ring-2 ring-[var(--accent)]/25"
                   : "border-[var(--line)] hover:border-[var(--accent)]/40 hover:bg-white"
               }`}
             >

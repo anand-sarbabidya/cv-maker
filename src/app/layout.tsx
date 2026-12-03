@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Sora } from "next/font/google";
+import { Sora, Syne } from "next/font/google";
 import "./globals.css";
 
 const sora = Sora({
@@ -8,10 +8,10 @@ const sora = Sora({
   weight: ["400", "500", "600", "700"],
 });
 
-const instrumentSerif = Instrument_Serif({
+const syne = Syne({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${sora.variable} ${instrumentSerif.variable} font-[family-name:var(--font-body)] antialiased`}
+        className={`${sora.variable} ${syne.variable} font-[family-name:var(--font-body)] antialiased`}
       >
         {children}
       </body>

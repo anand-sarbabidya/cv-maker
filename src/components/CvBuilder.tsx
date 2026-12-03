@@ -438,7 +438,7 @@ function CvBuilderInner() {
                           : border.style),
                         ["--cv-page-border" as string]:
                           CV_TEMPLATES.find((t) => t.id === templateId)?.accent ??
-                          "#8f6b3d",
+                          "#2563eb",
                       }}
                     >
                       {border.label}
