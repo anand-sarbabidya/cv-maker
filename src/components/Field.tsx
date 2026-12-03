@@ -58,8 +58,7 @@ export function Field({
     }
   }, [plainValue, editing, baseline]);
 
-  const shared =
-    "w-full rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/70 shadow-sm outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20 disabled:cursor-not-allowed disabled:bg-[var(--panel)] disabled:text-[var(--ink)]";
+  const shared = "ui-input shadow-sm";
 
   const canRefine = Boolean(refineKind);
   const currentText = editing ? draft : plainValue;
@@ -162,10 +161,7 @@ export function Field({
   return (
     <div className="block space-y-1.5" data-field-key={fieldKey}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label
-          htmlFor={id}
-          className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
-        >
+        <label htmlFor={id} className="ui-label">
           {label}
         </label>
         {/* Form-only controls — never rendered inside #cv-preview / PDF */}
@@ -174,23 +170,19 @@ export function Field({
             <button
               type="button"
               onClick={finishEditing}
-              className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+              className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
             >
               Done
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={startEditing}
-              className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
-            >
+            <button type="button" onClick={startEditing} className="ui-btn-ghost">
               Edit
             </button>
           )}
           <button
             type="button"
             onClick={resetField}
-            className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--ink)]"
+            className="ui-btn-ghost text-[var(--muted)] hover:text-[var(--ink)]"
           >
             Reset
           </button>
@@ -199,7 +191,7 @@ export function Field({
               type="button"
               onClick={() => void refineWithAi()}
               disabled={busy || !currentText.trim()}
-              className="rounded-md border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+              className="ui-btn-accent-soft"
             >
               {busy ? "Refining…" : "Refine with AI"}
             </button>
@@ -244,8 +236,8 @@ export function Field({
       ) : null}
 
       {suggestion ? (
-        <div className="rounded-lg border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-3">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--accent)]">
+        <div className="rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-3.5">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
             Suggested rewrite
             <span className="ml-1 font-normal normal-case tracking-normal text-[var(--muted)]">
               ({suggestion.provider})
@@ -258,15 +250,11 @@ export function Field({
             <button
               type="button"
               onClick={acceptSuggestion}
-              className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+              className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
             >
               Accept
             </button>
-            <button
-              type="button"
-              onClick={dismissSuggestion}
-              className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)]"
-            >
+            <button type="button" onClick={dismissSuggestion} className="ui-btn-ghost">
               Dismiss
             </button>
           </div>
@@ -313,7 +301,7 @@ export function SectionCard({
   };
 
   return (
-    <section className="rounded-xl border border-[var(--line)] bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5">
+    <section className="ui-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <button
@@ -321,7 +309,7 @@ export function SectionCard({
             aria-expanded={open}
             aria-label={open ? `Collapse ${title}` : `Expand ${title}`}
             onClick={() => setOpen((value) => !value)}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--line)] bg-white text-sm font-bold text-[var(--ink)] hover:bg-[var(--panel)]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-white text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--panel)]"
           >
             {open ? "−" : "+"}
           </button>
@@ -340,7 +328,7 @@ export function SectionCard({
                   setEditing(false);
                 }
               }}
-              className="min-w-0 flex-1 rounded-md border border-[var(--line)] bg-white px-2.5 py-1.5 font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)] outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+              className="ui-input min-w-0 flex-1 px-2.5 py-1.5 font-[family-name:var(--font-display)] text-lg text-[var(--ink)]"
               aria-label="Section title"
               autoFocus
             />
@@ -348,7 +336,7 @@ export function SectionCard({
             <button
               type="button"
               onClick={() => setOpen((value) => !value)}
-              className="min-w-0 text-left font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]"
+              className="min-w-0 text-left font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--ink)]"
             >
               {title}
             </button>
@@ -358,7 +346,7 @@ export function SectionCard({
               <button
                 type="button"
                 onClick={finish}
-                className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+                className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
               >
                 Done
               </button>
@@ -370,7 +358,7 @@ export function SectionCard({
                   setEditing(true);
                   setOpen(true);
                 }}
-                className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
+                className="ui-btn-ghost"
               >
                 Edit
               </button>
@@ -392,7 +380,7 @@ export function AddButton({ onClick, label }: { onClick: () => void; label: stri
     <button
       type="button"
       onClick={onClick}
-      className="rounded-md border border-dashed border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
+      className="rounded-lg border border-dashed border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/10"
     >
       {label}
     </button>

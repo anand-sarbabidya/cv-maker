@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { DM_Sans, Source_Serif_4 } from "next/font/google";
+import { Instrument_Serif, Sora } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const sora = Sora({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
-const sourceSerif = Source_Serif_4({
+const instrumentSerif = Instrument_Serif({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${dmSans.variable} ${sourceSerif.variable} font-[family-name:var(--font-body)] antialiased`}
+        className={`${sora.variable} ${instrumentSerif.variable} font-[family-name:var(--font-body)] antialiased`}
       >
         {children}
       </body>

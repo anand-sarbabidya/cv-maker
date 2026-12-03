@@ -278,57 +278,65 @@ function CvBuilderInner() {
     <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
       <GoogleFontsLoader />
 
-      <header className="mb-5 max-w-3xl">
+      <header className="mb-6 max-w-3xl">
         <Link
           href="/"
-          className="mb-3 inline-flex text-sm font-semibold text-[var(--accent)] hover:underline"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] transition hover:text-[var(--accent-deep)]"
         >
           ← Back to home
         </Link>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--accent)] sm:text-4xl">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)] sm:text-5xl">
           Tech CV Builder
         </h1>
-        <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
           {step === "content"
             ? "Step 1 — Enter your information. The A4 preview updates as you go."
             : "Step 2 — Choose a template, page color, page border, and format selected text."}
         </p>
-        <div className="mt-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <span
-            className={
-              step === "content" ? "text-[var(--accent)]" : "text-[var(--muted)]"
-            }
+            className={`ui-step ${
+              step === "content"
+                ? "border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "text-[var(--muted)]"
+            }`}
           >
-            1. Content
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-current/10 text-[10px]">
+              1
+            </span>
+            Content
           </span>
-          <span aria-hidden>→</span>
+          <span className="text-[var(--line)]" aria-hidden>
+            /
+          </span>
           <span
-            className={
-              step === "design" ? "text-[var(--accent)]" : "text-[var(--muted)]"
-            }
+            className={`ui-step ${
+              step === "design"
+                ? "border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "text-[var(--muted)]"
+            }`}
           >
-            2. Design
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-current/10 text-[10px]">
+              2
+            </span>
+            Design
           </span>
         </div>
       </header>
 
-      <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-[var(--line)] bg-[var(--wash)]/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-4">
+      <div className="ui-toolbar sticky top-0 z-20 -mx-4 mb-6 px-4 py-3 sm:mx-0 sm:rounded-xl">
         <div className="flex flex-wrap items-center gap-3">
           {step === "design" ? (
             <button
               type="button"
               onClick={handleDownload}
               disabled={downloading}
-              className="inline-flex items-center justify-center rounded-md bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="ui-btn-primary"
             >
               {downloading ? "Preparing PDF…" : "Download PDF"}
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={handleClear}
-            className="rounded-md border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--panel)]"
-          >
+          <button type="button" onClick={handleClear} className="ui-btn-secondary">
             Clear form
           </button>
           <p className="text-xs text-[var(--muted)] sm:ml-auto">
@@ -353,26 +361,24 @@ function CvBuilderInner() {
             <CvForm key={formEpoch} data={data} onChange={handleChange} />
           </div>
           <div className="min-w-0 lg:sticky lg:top-24">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--ink)]">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--ink)]">
                 A4 preview
               </h2>
               <span className="text-xs text-[var(--muted)]">
                 Scaled to fit · multipage · 210 × 297 mm
               </span>
             </div>
-            <div className="overflow-hidden rounded-xl border border-[var(--line)] shadow-sm">
+            <div className="ui-surface overflow-hidden">
               <A4Stage maxHeight="calc(100vh - 9rem)">{preview}</A4Stage>
             </div>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="space-y-2.5 rounded-xl border border-[var(--line)] bg-white/90 px-3 py-2.5 shadow-sm">
+          <div className="ui-surface space-y-3 px-4 py-3.5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-                Page color
-              </span>
+              <span className="ui-label">Page color</span>
               <div
                 className="flex flex-wrap items-center gap-2"
                 role="radiogroup"
@@ -389,7 +395,7 @@ function CvBuilderInner() {
                       aria-label={color.label}
                       title={color.label}
                       onClick={() => setPageColorId(color.id)}
-                      className={`h-7 w-7 shrink-0 rounded-full border transition ${
+                      className={`h-7 w-7 shrink-0 rounded-md border transition ${
                         selected
                           ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/35 scale-105"
                           : "border-black/15 hover:border-[var(--accent)]/50"
@@ -402,9 +408,7 @@ function CvBuilderInner() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-                Page border
-              </span>
+              <span className="ui-label">Page border</span>
               <div
                 className="flex flex-wrap items-center gap-2"
                 role="radiogroup"
@@ -421,7 +425,7 @@ function CvBuilderInner() {
                       aria-label={border.label}
                       title={border.label}
                       onClick={() => setPageBorderId(border.id)}
-                      className={`flex h-9 min-w-11 items-center justify-center rounded-md bg-white px-2 text-[10px] font-semibold transition ${
+                      className={`flex h-9 min-w-11 items-center justify-center rounded-lg bg-white px-2 text-[10px] font-semibold transition ${
                         selected
                           ? "ring-2 ring-[var(--accent)]/40"
                           : "hover:bg-[var(--panel)]"
@@ -434,7 +438,7 @@ function CvBuilderInner() {
                           : border.style),
                         ["--cv-page-border" as string]:
                           CV_TEMPLATES.find((t) => t.id === templateId)?.accent ??
-                          "#0f4c81",
+                          "#0d5c63",
                       }}
                     >
                       {border.label}
@@ -447,9 +451,9 @@ function CvBuilderInner() {
 
           <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
             <TemplatePicker selectedId={templateId} onSelect={setTemplateId} />
-            <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--line)] shadow-sm">
-              <div className="mb-0 flex items-center justify-between border-b border-[var(--line)] bg-white/90 px-3 py-2">
-                <h2 className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--ink)]">
+            <div className="ui-surface min-w-0 flex-1 overflow-hidden">
+              <div className="mb-0 flex items-center justify-between border-b border-[var(--line)] bg-white/70 px-4 py-2.5">
+                <h2 className="font-[family-name:var(--font-display)] text-lg tracking-tight text-[var(--ink)]">
                   A4 preview
                 </h2>
                 <span className="text-xs text-[var(--muted)]">Multipage · 210 × 297 mm</span>
@@ -466,12 +470,12 @@ function CvBuilderInner() {
         </div>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-5">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">
         {step === "design" ? (
           <button
             type="button"
             onClick={() => setStep("content")}
-            className="rounded-md border border-[var(--line)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
+            className="ui-btn-secondary px-5"
           >
             ← Back to content
           </button>
@@ -482,7 +486,7 @@ function CvBuilderInner() {
           <button
             type="button"
             onClick={() => setStep("design")}
-            className="ml-auto rounded-md bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-deep)]"
+            className="ui-btn-primary ml-auto px-6"
           >
             Next: Design →
           </button>
@@ -491,7 +495,7 @@ function CvBuilderInner() {
             type="button"
             onClick={handleDownload}
             disabled={downloading}
-            className="rounded-md bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-deep)] disabled:opacity-60"
+            className="ui-btn-primary px-6"
           >
             {downloading ? "Preparing PDF…" : "Download PDF"}
           </button>

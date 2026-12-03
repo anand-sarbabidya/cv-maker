@@ -106,12 +106,10 @@ export function FormatPanel({
   };
 
   return (
-    <aside className="w-full shrink-0 rounded-xl border border-[var(--line)] bg-white/90 p-3 shadow-sm lg:w-[210px]">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-        Format
-      </p>
+    <aside className="ui-surface w-full shrink-0 p-3.5 lg:w-[220px]">
+      <p className="ui-label mb-3">Format</p>
 
-      <label className="mb-3 flex cursor-pointer items-center justify-between gap-2 rounded-md border border-[var(--line)] bg-[var(--panel)] px-2.5 py-2">
+      <label className="mb-3 flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2.5 py-2">
         <span className="text-xs font-semibold text-[var(--ink)]">Edit preview</span>
         <input
           type="checkbox"
@@ -128,7 +126,7 @@ export function FormatPanel({
 
       <FieldLabel>Default page font</FieldLabel>
       <select
-        className="mb-3 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
+        className="mb-3 w-full rounded-lg border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
         value={value.fontId}
         onChange={(e) => onChange({ ...value, fontId: e.target.value })}
         style={{ fontFamily: font.family }}
@@ -142,7 +140,7 @@ export function FormatPanel({
 
       <FieldLabel>Default page size</FieldLabel>
       <select
-        className="mb-4 w-full rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
+        className="mb-4 w-full rounded-lg border border-[var(--line)] bg-white px-2 py-1.5 text-xs"
         value={value.fontSizePt}
         onChange={(e) =>
           onChange({ ...value, fontSizePt: Number(e.target.value) })
@@ -155,7 +153,7 @@ export function FormatPanel({
         ))}
       </select>
 
-      <div className="mb-2 rounded-md border border-dashed border-[var(--line)] px-2 py-1.5 text-[10px] text-[var(--muted)]">
+      <div className="mb-2 rounded-lg border border-dashed border-[var(--line)] px-2 py-1.5 text-[10px] text-[var(--muted)]">
         {hasSelection
           ? "Selection ready — apply formatting."
           : "No text selected in preview."}
@@ -171,7 +169,7 @@ export function FormatPanel({
             savePreviewSelection();
           }}
           onClick={() => setFontPickerOpen((open) => !open)}
-          className="flex w-full items-center justify-between rounded-md border border-[var(--line)] bg-white px-2 py-1.5 text-left text-xs font-semibold text-[var(--ink)] disabled:opacity-50"
+          className="flex w-full items-center justify-between rounded-lg border border-[var(--line)] bg-white px-2 py-1.5 text-left text-xs font-semibold text-[var(--ink)] disabled:opacity-50"
         >
           <span>{fontPickerOpen ? "Choose a font" : "Apply font to selection…"}</span>
           <span aria-hidden className="text-[10px] text-[var(--muted)]">
@@ -415,9 +413,5 @@ function SpacingStepper({
 }
 
 function FieldLabel({ children }: { children: ReactNode }) {
-  return (
-    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-      {children}
-    </p>
-  );
+  return <p className="ui-label mb-1.5">{children}</p>;
 }

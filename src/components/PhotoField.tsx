@@ -113,16 +113,12 @@ export function PhotoField({
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
+              className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--accent-deep)]"
             >
               Done
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="rounded-md border border-[var(--line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--panel)]"
-            >
+            <button type="button" onClick={() => setEditing(true)} className="ui-btn-ghost">
               Edit
             </button>
           )}
@@ -155,7 +151,7 @@ export function PhotoField({
                   type="button"
                   disabled={busy}
                   onClick={() => inputRef.current?.click()}
-                  className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-deep)] disabled:opacity-50"
+                  className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-deep)] disabled:opacity-50"
                 >
                   {busy
                     ? "Uploading…"
@@ -167,7 +163,7 @@ export function PhotoField({
                   <button
                     type="button"
                     onClick={() => onChange({ photoUrl: "" })}
-                    className="rounded-md border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--panel)] hover:text-[var(--ink)]"
+                    className="ui-btn-ghost text-[var(--muted)] hover:text-[var(--ink)]"
                   >
                     Remove
                   </button>

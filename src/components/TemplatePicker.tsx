@@ -7,10 +7,8 @@ type Props = {
 
 export function TemplatePicker({ selectedId, onSelect }: Props) {
   return (
-    <aside className="w-full shrink-0 lg:w-[168px]">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-        Templates
-      </p>
+    <aside className="w-full shrink-0 lg:w-[176px]">
+      <p className="ui-label mb-2.5">Templates</p>
       <div
         className="flex gap-2 overflow-x-auto pb-1 lg:max-h-[85vh] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pr-1"
         role="listbox"
@@ -26,10 +24,10 @@ export function TemplatePicker({ selectedId, onSelect }: Props) {
               aria-selected={selected}
               title={template.blurb}
               onClick={() => onSelect(template.id)}
-              className={`w-[132px] shrink-0 rounded-lg border bg-white p-2 text-left transition lg:w-full ${
+              className={`w-[132px] shrink-0 rounded-xl border bg-white/90 p-2 text-left transition lg:w-full ${
                 selected
-                  ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/30"
-                  : "border-[var(--line)] hover:border-[var(--accent)]/40"
+                  ? "border-[var(--accent)] shadow-[0_10px_24px_rgba(13,92,99,0.12)] ring-2 ring-[var(--accent)]/25"
+                  : "border-[var(--line)] hover:border-[var(--accent)]/40 hover:bg-white"
               }`}
             >
               <div

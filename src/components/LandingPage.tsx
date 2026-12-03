@@ -3,12 +3,14 @@ import { CV_TEMPLATES } from "@/lib/templates";
 
 export function LandingPage() {
   return (
-    <div className="landing min-h-screen bg-[var(--land-wash)] text-[var(--land-ink)]">
+    <div className="landing relative min-h-screen overflow-x-hidden text-[var(--land-ink)]">
+      <div aria-hidden className="landing-grain absolute inset-0 z-0" />
+
       <nav className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <p className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-[var(--land-ink)]">
+        <p className="font-[family-name:var(--font-display)] text-xl tracking-tight text-[var(--land-ink)] sm:text-2xl">
           Tech CV Builder
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <a
             href="#templates"
             className="hidden text-sm font-medium text-[var(--land-muted)] transition hover:text-[var(--land-ink)] sm:inline"
@@ -17,66 +19,88 @@ export function LandingPage() {
           </a>
           <Link
             href="/builder"
-            className="rounded-md bg-[var(--land-accent)] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--land-accent-deep)]"
+            className="rounded-lg bg-[var(--land-accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--land-accent-deep)]"
+            style={{
+              boxShadow:
+                "0 1px 0 rgba(255,255,255,0.12) inset, 0 10px 24px rgba(13,92,99,0.25)",
+            }}
           >
             Open builder
           </Link>
         </div>
       </nav>
 
-      <section className="relative isolate overflow-hidden">
+      <section className="relative isolate min-h-[calc(100vh-4.75rem)] overflow-hidden">
+        <div aria-hidden className="landing-hero-plane absolute inset-0 -z-10" />
         <div
           aria-hidden
-          className="landing-hero-plane absolute inset-0 -z-10"
+          className="landing-glow absolute -right-24 top-16 -z-10 h-[420px] w-[420px] rounded-[40%] bg-[radial-gradient(circle,rgba(13,92,99,0.22),transparent_68%)] blur-2xl"
         />
-        <div className="mx-auto grid min-h-[calc(100vh-4.5rem)] max-w-6xl items-center gap-10 px-5 pb-16 pt-6 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-20">
-          <div className="landing-rise max-w-xl">
-            <p className="font-[family-name:var(--font-display)] text-5xl font-semibold leading-[0.95] tracking-tight text-[var(--land-ink)] sm:text-6xl lg:text-7xl">
+
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pb-24 lg:pt-10">
+          <div className="landing-rise relative z-10 max-w-xl">
+            <p className="font-[family-name:var(--font-display)] text-[3.35rem] leading-[0.92] tracking-[-0.03em] text-[var(--land-ink)] sm:text-6xl lg:text-[4.75rem]">
               Tech CV Builder
             </p>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-[var(--land-muted)] sm:text-lg">
+            <p className="mt-6 max-w-md text-base leading-relaxed text-[var(--land-muted)] sm:text-lg">
               Shape a sharp tech résumé in minutes—pick a layout, refine with AI,
               export a clean A4 PDF.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="/builder"
-                className="rounded-md bg-[var(--land-accent)] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(15,118,110,0.28)] transition hover:bg-[var(--land-accent-deep)]"
+                className="rounded-lg bg-[var(--land-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--land-accent-deep)]"
+                style={{
+                  boxShadow:
+                    "0 1px 0 rgba(255,255,255,0.12) inset, 0 14px 32px rgba(13,92,99,0.28)",
+                }}
               >
                 Start building
               </Link>
               <a
                 href="#templates"
-                className="rounded-md border border-[var(--land-line)] bg-white/70 px-5 py-3 text-sm font-semibold text-[var(--land-ink)] backdrop-blur transition hover:bg-white"
+                className="rounded-lg border border-[var(--land-line)] bg-[var(--land-surface)] px-5 py-3 text-sm font-semibold text-[var(--land-ink)] backdrop-blur-md transition hover:bg-white"
               >
                 Browse templates
               </a>
             </div>
           </div>
 
-          <div className="landing-float relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden>
-            <div className="landing-sheet absolute -right-2 top-6 h-[78%] w-[78%] rotate-6 rounded-sm bg-[#d7e3ec]/70 shadow-lg" />
-            <div className="landing-sheet relative overflow-hidden rounded-sm border border-white/60 bg-[#f7fafc] shadow-[0_28px_60px_rgba(7,24,37,0.22)]">
-              <div className="h-14 bg-[#0f4c81] px-5 py-3 text-white">
-                <div className="h-3 w-28 rounded-sm bg-white/90" />
-                <div className="mt-2 h-2 w-40 rounded-sm bg-white/45" />
+          <div
+            className="landing-float relative mx-auto w-full max-w-md lg:max-w-none"
+            aria-hidden
+          >
+            <div className="landing-sheet absolute -right-3 top-8 h-[76%] w-[78%] rotate-[7deg] rounded-md bg-[#c9d7e4]/55" />
+            <div
+              className="landing-sheet relative overflow-hidden rounded-md border border-white/70 bg-[#f8fafc]"
+              style={{ boxShadow: "0 28px 64px rgba(11,18,32,0.2)" }}
+            >
+              <div className="flex items-end justify-between bg-[#0d5c63] px-5 py-4 text-white">
+                <div>
+                  <div className="h-3.5 w-32 rounded-sm bg-white/95" />
+                  <div className="mt-2 h-2 w-44 rounded-sm bg-white/40" />
+                </div>
+                <div className="h-12 w-12 rounded-full border-2 border-white/35 bg-white/20" />
               </div>
-              <div className="space-y-3 px-5 py-5">
-                <div className="h-2 w-16 rounded-sm bg-[#0f4c81]/80" />
-                <div className="h-2 w-full rounded-sm bg-slate-200" />
-                <div className="h-2 w-[92%] rounded-sm bg-slate-200" />
-                <div className="h-2 w-14 rounded-sm bg-[#0f4c81]/80 pt-2" />
-                <div className="grid grid-cols-[0.9fr_1.1fr] gap-3 pt-1">
-                  <div className="space-y-2 rounded-sm bg-[#115e59] p-3">
-                    <div className="h-2 w-12 rounded-sm bg-white/70" />
-                    <div className="h-1.5 w-full rounded-sm bg-white/35" />
-                    <div className="h-1.5 w-[80%] rounded-sm bg-white/35" />
+              <div className="space-y-3.5 px-5 py-5">
+                <div className="h-2 w-20 rounded-sm bg-[#0d5c63]/85" />
+                <div className="h-2 w-full rounded-sm bg-slate-200/90" />
+                <div className="h-2 w-[94%] rounded-sm bg-slate-200/90" />
+                <div className="h-2 w-16 rounded-sm bg-[#0d5c63]/85 pt-1" />
+                <div className="grid grid-cols-[0.85fr_1.15fr] gap-3 pt-1">
+                  <div className="space-y-2 rounded-md bg-[#12353a] p-3.5">
+                    <div className="h-2 w-14 rounded-sm bg-white/75" />
+                    <div className="h-1.5 w-full rounded-sm bg-white/30" />
+                    <div className="h-1.5 w-[82%] rounded-sm bg-white/30" />
+                    <div className="mt-2 h-1.5 w-full rounded-sm bg-white/25" />
+                    <div className="h-1.5 w-[70%] rounded-sm bg-white/25" />
                   </div>
                   <div className="space-y-2 py-1">
                     <div className="h-1.5 w-full rounded-sm bg-slate-200" />
-                    <div className="h-1.5 w-[88%] rounded-sm bg-slate-200" />
-                    <div className="h-1.5 w-[70%] rounded-sm bg-slate-200" />
+                    <div className="h-1.5 w-[90%] rounded-sm bg-slate-200" />
+                    <div className="h-1.5 w-[72%] rounded-sm bg-slate-200" />
                     <div className="h-1.5 w-full rounded-sm bg-slate-200" />
+                    <div className="h-1.5 w-[84%] rounded-sm bg-slate-200" />
                   </div>
                 </div>
               </div>
@@ -85,16 +109,16 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="border-y border-[var(--land-line)] bg-white/55 py-16 sm:py-20">
+      <section className="relative border-y border-[var(--land-line)]/80 bg-white/50 py-16 backdrop-blur-sm sm:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--land-ink)] sm:text-4xl">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--land-ink)] sm:text-4xl">
             Built for tech applications
           </h2>
           <p className="mt-3 max-w-2xl text-[var(--land-muted)]">
             One focused path from blank page to PDF—no dashboard clutter, just the
             steps that matter for software résumés.
           </p>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-3">
+          <ol className="mt-12 grid gap-10 sm:grid-cols-3">
             {[
               {
                 step: "01",
@@ -112,11 +136,14 @@ export function LandingPage() {
                 copy: "Export only the live preview sheet—templates and controls stay off the page.",
               },
             ].map((item) => (
-              <li key={item.step} className="landing-rise-delay border-t border-[var(--land-line)] pt-5">
-                <p className="text-xs font-semibold tracking-[0.16em] text-[var(--land-accent)]">
+              <li
+                key={item.step}
+                className="landing-rise-delay border-t border-[var(--land-line)] pt-6"
+              >
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-[var(--land-accent)]">
                   {item.step}
                 </p>
-                <p className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--land-ink)]">
+                <p className="mt-3 font-[family-name:var(--font-display)] text-2xl tracking-tight text-[var(--land-ink)]">
                   {item.title}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--land-muted)]">
@@ -130,8 +157,8 @@ export function LandingPage() {
 
       <section id="templates" className="scroll-mt-20 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--land-ink)] sm:text-4xl">
+          <div className="landing-rise-late max-w-2xl">
+            <h2 className="font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--land-ink)] sm:text-4xl">
               Available Templates
             </h2>
             <p className="mt-3 text-[var(--land-muted)]">
@@ -145,7 +172,8 @@ export function LandingPage() {
               <Link
                 key={template.id}
                 href={`/builder?template=${template.id}`}
-                className="group rounded-xl border border-[var(--land-line)] bg-white/80 p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--land-accent)]/40 hover:shadow-[0_16px_40px_rgba(7,24,37,0.1)]"
+                className="group rounded-xl border border-[var(--land-line)] bg-white/75 p-3 transition duration-300 hover:-translate-y-1 hover:border-[var(--land-accent)]/35 hover:bg-white"
+                style={{ boxShadow: "0 10px 28px rgba(11,18,32,0.05)" }}
               >
                 <div
                   className="mb-3 overflow-hidden rounded-lg border border-black/5"
@@ -195,17 +223,17 @@ export function LandingPage() {
                 <p className="mt-1 text-xs leading-snug text-[var(--land-muted)]">
                   {template.blurb}
                 </p>
-                <p className="mt-3 text-xs font-semibold text-[var(--land-accent)]">
+                <p className="mt-3 text-xs font-semibold text-[var(--land-accent)] transition group-hover:translate-x-0.5">
                   Use this template →
                 </p>
               </Link>
             ))}
           </div>
 
-          <div className="mt-10">
+          <div className="mt-12">
             <Link
               href="/builder"
-              className="inline-flex rounded-md border border-[var(--land-line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--land-ink)] transition hover:border-[var(--land-accent)]/50"
+              className="inline-flex rounded-lg border border-[var(--land-line)] bg-white/80 px-5 py-3 text-sm font-semibold text-[var(--land-ink)] backdrop-blur transition hover:border-[var(--land-accent)]/45 hover:bg-white"
             >
               Open builder without a preset
             </Link>
@@ -213,9 +241,9 @@ export function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[var(--land-line)] py-8">
+      <footer className="border-t border-[var(--land-line)]/80 py-9">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 text-sm text-[var(--land-muted)] sm:px-8">
-          <p className="font-[family-name:var(--font-display)] font-semibold text-[var(--land-ink)]">
+          <p className="font-[family-name:var(--font-display)] text-lg tracking-tight text-[var(--land-ink)]">
             Tech CV Builder
           </p>
           <p>Drafts stay in your browser. PDF exports the preview only.</p>
