@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
 import { CV_TEMPLATES } from "@/lib/templates";
 
 export function LandingPage() {
@@ -8,27 +9,7 @@ export function LandingPage() {
     <div className="landing relative min-h-screen overflow-x-hidden text-[var(--land-ink)]">
       <div aria-hidden className="landing-grain absolute inset-0 z-0" />
 
-      <header className="relative z-20 border-b border-[var(--land-line)]/70 bg-white/75 backdrop-blur-md">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-          <p className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight sm:text-xl">
-            Tech CV Builder
-          </p>
-          <div className="flex items-center gap-4">
-            <a
-              href="#templates"
-              className="hidden text-sm font-medium text-[var(--land-muted)] transition hover:text-[var(--land-ink)] sm:inline"
-            >
-              Templates
-            </a>
-            <Link
-              href="/builder"
-              className="rounded-lg bg-[var(--land-ink)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-black"
-            >
-              Open builder
-            </Link>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader variant="landing" />
 
       {/* Type-led cinematic hero + full-bleed CV plane */}
       <section className="landing-mesh relative isolate overflow-hidden">

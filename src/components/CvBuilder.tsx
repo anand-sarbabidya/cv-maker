@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
 import { A4Stage } from "@/components/A4Stage";
@@ -8,6 +7,7 @@ import { CvForm } from "@/components/CvForm";
 import { CvPreview } from "@/components/CvPreview";
 import { FormatPanel } from "@/components/FormatPanel";
 import { GoogleFontsLoader } from "@/components/GoogleFontsLoader";
+import { SiteHeader } from "@/components/SiteHeader";
 import { TemplatePicker } from "@/components/TemplatePicker";
 import { setCvPath } from "@/lib/cv-paths";
 import {
@@ -275,20 +275,16 @@ function CvBuilderInner() {
   );
 
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
+    <div>
+      <SiteHeader variant="builder" />
+      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
       <GoogleFontsLoader />
 
-      <header className="mb-6 max-w-3xl">
-        <Link
-          href="/"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] transition hover:text-[var(--accent-deep)]"
-        >
-          ← Back to home
-        </Link>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight text-[var(--ink)] sm:text-5xl">
-          Tech CV Builder
+      <div className="mb-6 max-w-3xl">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+          Builder
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
           {step === "content"
             ? "Step 1 — Enter your information. The A4 preview updates as you go."
             : "Step 2 — Choose a template, page color, page border, and format selected text."}
@@ -322,7 +318,7 @@ function CvBuilderInner() {
             Design
           </span>
         </div>
-      </header>
+      </div>
 
       <div className="ui-toolbar sticky top-0 z-20 -mx-4 mb-6 px-4 py-3 sm:mx-0 sm:rounded-xl">
         <div className="flex flex-wrap items-center gap-3">
@@ -500,6 +496,7 @@ function CvBuilderInner() {
             {downloading ? "Preparing PDF…" : "Download PDF"}
           </button>
         )}
+      </div>
       </div>
     </div>
   );

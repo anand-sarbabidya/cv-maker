@@ -205,6 +205,14 @@
   }
 }
 
+.site-header {
+  box-shadow: 0 1px 0 rgba(9, 9, 11, 0.03);
+}
+
+.site-mark {
+  letter-spacing: 0.06em;
+}
+
 .landing {
   background: #ffffff;
 }
